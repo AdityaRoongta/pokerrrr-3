@@ -420,6 +420,7 @@ export class ClubTable extends DurableObject<Cloudflare.Env> {
     socket.send(JSON.stringify({ protocol: PROTOCOL_VERSION, type: 'state', lobby, room }));
   }
   private async broadcast(code?: string) {
+    await this.broadcastRiverKings(code);
     const sockets = this.ctx.getWebSockets();
     if (!sockets.length) return;
     const context = await this.stateContext(code);
@@ -429,6 +430,36 @@ export class ClubTable extends DurableObject<Cloudflare.Env> {
       } catch {
         try { socket.close(1011, 'Please reconnect'); } catch { }
       }
+    }
+  }
+  // Claim before socket delivery. A lost connection may miss a celebration;
+  // it can never replay one after reconnect, retry or Durable Object restart.
+  private async broadcastRiverKings(code?: string) {
+    if (!code) code = await this.ctx.storage.get<string>('active');
+    if (!code) return;
+    const room = await this.ctx.storage.get<{
+      phase: string; completed: number; showdownAt: number;
+      players: { seat: number; name: string }[];
+      riverKings?: { seat: number; run: number }[];
+      presentation: { runs: { resultAt: number }[] };
+    }>(`room:${code}`);
+    if (!room || room.phase !== 'showdown') return;
+    const events = room.riverKings || [];
+    for (const seat of new Set(events.map(e => e.seat))) {
+      const key = `river-king-delivered:${code}:${room.completed}:${seat}`;
+      const claimed = await this.ctx.storage.transaction(async tx => {
+        if (await tx.get(key)) return false;
+        await tx.put(key, true);
+        return true;
+      });
+      if (!claimed || Date.now() > room.showdownAt + 2000) continue;
+      const player = room.players.find(p => p.seat === seat);
+      const run = Math.min(...events.filter(e => e.seat === seat).map(e => e.run));
+      if (!player) continue;
+      const resultAt = room.showdownAt + room.presentation.runs[run - 1].resultAt;
+      await this.broadcastReaction({ id: key, code, reaction: 'riverKing',
+        startedAt: Math.max(Date.now() + 200, resultAt),
+        from: { seat: null, name: 'River King' }, to: { seat, name: player.name } });
     }
   }
   // Reactions are ephemeral and scoped to current table participants. No replay

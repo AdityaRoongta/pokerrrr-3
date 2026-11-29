@@ -158,12 +158,11 @@ export class PokerAudio {
       noise(impact + .021, .085, 1060, .11);
       noise(impact + .048, .034, 2760, .042);
       noise(impact + .062, .13, 380, .07);
-    } else if (kind === 'punch') {
-      // A padded impact with a short leather transient and a damped body.
-      if (delayMs >= 0) noise(at + .04, .13, 780, .025);
-      noise(impact, .035, 1180, .10);
-      noise(impact + .004, .10, 260, .18);
-      tone(impact, 88, .075, .105, .57);
+    } else if (kind === 'lucky') {
+      [660, 880, 1100].forEach((pitch, index) => tone(impact + index * .08, pitch, .16, .045));
+    } else if (kind === 'badBeat') {
+      noise(impact, .25, 480, .12);
+      tone(impact, 240, .38, .065, .35);
     }
   }
 }

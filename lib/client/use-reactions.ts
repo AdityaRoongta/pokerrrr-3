@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { acceptReaction, reactionDefinition, REACTION_COOLDOWN_MS, REACTION_LEAD_MS } from '../reactions.mjs';
+import { acceptReaction, effectDefinition, REACTION_COOLDOWN_MS, REACTION_LEAD_MS } from '../reactions.mjs';
 import { PokerClient } from './poker-client';
 
 export type ReactionEvent = {
@@ -35,14 +35,14 @@ export function useReactions(current: React.RefObject<ReactionRoom | null>, prac
     if (!room || room.phase === 'closed') return;
     // Convert server timestamps once; animation and audio then use the same clock.
     const local = { ...incoming, startedAt: Date.now() + incoming.startedAt - serverTime };
-    if (acceptReaction(local, room.code, seen.current)) setEvents(previous => [...previous.filter(e => e.code === room.code && e.startedAt + reactionDefinition(e.reaction).duration > Date.now()), local].slice(-2));
+    if (acceptReaction(local, room.code, seen.current)) setEvents(previous => [...previous.filter(e => e.code === room.code && e.startedAt + effectDefinition(e.reaction).duration > Date.now()), local].slice(-8));
   }, [enabled, current]);
 
   useEffect(() => {
     const timer = setInterval(() => {
       const room = current.current;
       const now = Date.now();
-      setEvents(previous => previous.filter(e => e.code === room?.code && e.startedAt + reactionDefinition(e.reaction).duration > now));
+      setEvents(previous => previous.filter(e => e.code === room?.code && e.startedAt + effectDefinition(e.reaction).duration > now));
       if (!room || !practice.current) return;
       practiceQueue.current = practiceQueue.current.filter(q => q.event.code === room.code && q.expiresAt > now);
       const blocked = room.phase === 'runout_vote' || room.phase === 'showdown' && now < (room.payoutFinishedAt || 0);

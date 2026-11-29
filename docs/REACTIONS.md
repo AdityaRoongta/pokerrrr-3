@@ -49,3 +49,35 @@ All icons use bundled vector art. The two-row picker stays within the felt and
 keeps 52px touch targets. Reduced-motion mode uses a simple arrival/fade for every
 reaction, and the shared social mute controls every effect. Chat history records
 the matching icon and label rather than showing a slipper for every reaction.
+
+## River King and six-reaction update
+
+The manual catalogue is Chappal, Cheers, Tomato Splat, Laughing Face, Lucky
+Bastard and Bad Beat. Punch remains readable in old chat history but cannot be
+sent. Existing targeting, cooldown, queuing and mute behavior are unchanged.
+
+River King is server-only. After an all-in closes betting before the river, each
+contested contribution pot and each run is checked independently. An outright
+winner qualifies only if strictly behind the best eligible turn hand and their
+exact turn pot equity is at most 30%. Equity enumerates every possible remaining
+river, applies NLH/Omaha card-use rules, and credits ties fractionally. All dealt
+hole cards, including folded hands, are blockers. Unknown burns and the other
+run's future cards are marginalized; the actual shuffled deck is never consulted.
+Tied turn leaders, split/uncontested pots, ordinary river betting and rabbit hunts
+are excluded.
+
+A 2.4-second Poseidon/crown/trident/water/RIVER KING animation replaces only the
+winner's name/avatar panel, so cards and controls stay visible. It starts when the
+qualifying board's result is revealed; multiple qualifying pots/runs produce one
+animation per player per hand. It never extends poker presentation deadlines.
+The socket event is claimed durably before delivery and is absent from reconnect
+snapshots. A disconnected client can miss a celebration but cannot replay it.
+
+Append-only `river-king:<event id>` records contain hand, winner identity, affected
+opponent identities, exact equity, pot amount, pot label and run. They commit in
+the same transaction as the settled hand; retries do not duplicate records. For
+future statistics, count unique (game, hand, winner) for River Kings and unique
+(game, hand, winner, affected player) for River Kings suffered; take the minimum
+equity and maximum awarded pot amount over the independent pot/run records.
+Stable player identities remain server-only; public hand history exposes names,
+seats and pot/run details, without exact equities or stable identities. No historical backfill is performed.

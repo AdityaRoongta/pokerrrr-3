@@ -97,6 +97,13 @@ function ReactionAnimation({ event, room, mySeat, audio }: {
 export function TableReactions({ room, mySeat, reactions, audio }: {
   room: ReactionRoom; mySeat: number; reactions: ReturnType<typeof useReactions>; audio: PokerAudio | null;
 }) {
+  useEffect(() => {
+    // Warm the browser cache before an effect is triggered over a live table.
+    for (const name of ['lucky-bastard', 'bad-beat', 'river-king']) {
+      const image = new Image();
+      image.src = `/reactions/${name}.gif`;
+    }
+  }, []);
   const target = room.players.find((p: ReactionPlayer) => p.seat === reactions.target && !p.left && p.id !== room.me);
   useEffect(() => {
     if (!target) return;

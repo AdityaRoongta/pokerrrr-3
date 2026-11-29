@@ -106,19 +106,15 @@
 }
 
 .chip-celebration { width: 84px; height: 84px; animation: chip-arrive var(--reaction-duration) both; animation-delay: var(--reaction-delay); }
-.lucky-chip { transform-origin: 50px 50px; animation: lucky-strut 650ms ease-in-out infinite alternate; }
-.drowning-chip { animation: chip-drown 1600ms ease-in both; animation-delay: max(0ms, var(--reaction-delay, 0ms)); }
-.beat-wave, .beat-foam { animation: river-surge 650ms ease-in-out infinite alternate; }
-.river-king-celebration { width: 98px; height: 98px; margin-top: -38px; animation: chip-arrive var(--reaction-duration) both; animation-delay: var(--reaction-delay); }
-.river-king-figure { animation: king-rise 700ms ease-out both; animation-delay: var(--reaction-delay); }
-.king-water { transform-origin: 70px 100px; animation: river-surge 650ms ease-in-out infinite alternate; }
+/* Uploaded artwork keeps its original aspect ratio, including the wide banners. */
+.uploaded-reaction-art { display: block; width: 100%; height: 100%; }
+.uploaded-reaction-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.reaction-choices .uploaded-reaction-art { width: 58px; height: 44px; }
+.bad-beat-celebration { width: 128px; height: 64px; }
+.river-king-celebration { width: 128px; height: 64px; animation: chip-arrive var(--reaction-duration) both; animation-delay: var(--reaction-delay); }
 @keyframes chip-arrive { 0% { opacity: 0; scale: .45; } 15%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .8; } }
-@keyframes lucky-strut { from { rotate: -8deg; translate: 0 2px; } to { rotate: 8deg; translate: 0 -3px; } }
-@keyframes chip-drown { 0%, 20% { translate: 0 0; rotate: -8deg; } 100% { translate: 0 49px; rotate: 18deg; } }
-@keyframes river-surge { from { translate: -3px 2px; } to { translate: 3px -3px; } }
-@keyframes king-rise { from { translate: 0 22px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .lucky-chip, .drowning-chip, .beat-wave, .beat-foam, .river-king-figure, .king-water { animation: none; }
+  .chip-celebration, .river-king-celebration, .river-king-avatar { animation-name: reaction-caption; }
 }
 
 .river-king-avatar { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 5; background: #102c40; animation: chip-arrive var(--reaction-duration) both; animation-delay: var(--reaction-delay); }

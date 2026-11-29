@@ -1,0 +1,11 @@
+{
+  "tag": "v2.1.18",
+  "commit": "5db28601b9651537477504f402a6abdcba0f10b4",
+  "workerVersion": "e676be86-bbc9-4c2d-b6d3-04d286ac3d47",
+  "deploymentId": "bf1e0a31-e51f-412e-afcc-cd6bff6e54d0",
+  "rollbackVersion": "4dd5d5cf-77c5-4e41-b6d6-e190df2dcd18",
+  "verifiedAt": "2026-11-29T15:48:04.977Z",
+  "productionUrl": "https://dunzo-club.arun-devanathan.workers.dev/",
+  "trafficPercent": 100,
+  "validation": "171 regression tests, TypeScript, production isolation guard, production build and local multiplayer smoke passed (8 hands, NLH/PLO4/PLO5, private views, reconnect/restart, chat/reactions, history and accounting). Cloudflare build succeeded; production environment and retained Durable Object namespace confirmed. Live health matched exact release commit with multiplayerReady true. User approved staging promotion."
+}

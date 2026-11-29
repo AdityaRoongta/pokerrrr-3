@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { reactionRenderers } from './reaction-art';
-import { REACTIONS, reactionDefinition } from '../lib/reactions.mjs';
+import { REACTIONS, effectDefinition } from '../lib/reactions.mjs';
 import { tableSeatPosition, seatTop } from '../lib/table-presentation.mjs';
 import { type PokerAudio, type PokerSound } from '../lib/poker-audio';
 import { type ReactionEvent, type ReactionRoom, type ReactionPlayer, useReactions } from '../lib/client/use-reactions';
@@ -46,10 +47,17 @@ const renderers: Record<string, { Icon: ComponentType; Animation: ComponentType;
 function ReactionAnimation({ event, room, mySeat, audio }: {
   event: ReactionEvent; room: ReactionRoom; mySeat: number; audio: PokerAudio | null;
 }) {
-  const definition = reactionDefinition(event.reaction);
+  const definition = effectDefinition(event.reaction);
   const renderer = renderers[event.reaction];
   const [delay] = useState(() => event.startedAt - Date.now());
   const overlay = useRef<HTMLDivElement>(null);
+  const [kingTarget, setKingTarget] = useState<Element | null>(null);
+  useEffect(() => {
+    if (event.reaction !== 'riverKing') return;
+    // Keep the celebration inside the player's name/avatar panel. It can never
+    // cover the revealed cards, community board or action controls.
+    setKingTarget(overlay.current?.closest('.table-stage')?.querySelector(`[data-seat-index="${event.to.seat}"] .seat-info`) || null);
+  }, [event.reaction, event.to.seat]);
   useEffect(() => {
     if (!definition?.jolt || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const target = overlay.current?.closest('.table-stage')?.querySelector(`[data-seat-index="${event.to.seat}"] .seat-info`);
@@ -62,7 +70,7 @@ function ReactionAnimation({ event, room, mySeat, audio }: {
       { translate: '0 0', offset: 1 }
     ], { duration: 130, delay: Math.max(0, event.startedAt + definition.impactAt - Date.now()), easing: 'ease-out' });
     return () => hit.cancel();
-  }, [event.id, event.startedAt, event.to.seat, definition?.impactAt, definition?.jolt]);
+  }, [event.id, event.startedAt, event.to.seat, definition]);
   useEffect(() => {
     // Dropped/late effects never play a detached slap after the animation ends.
     if (definition && renderer && Date.now() < event.startedAt + definition.impactAt) audio?.play(renderer.sound, event.startedAt - Date.now());
@@ -71,7 +79,7 @@ function ReactionAnimation({ event, room, mySeat, audio }: {
   const from = event.from.seat === null ? { x: 50, y: 90 } : tableSeatPosition(room, event.from.seat, mySeat);
   const to = tableSeatPosition(room, event.to.seat, mySeat);
   const { Animation } = renderer;
-  return <div ref={overlay} className={`reaction-overlay reaction-${event.reaction}`} style={{
+  return <><div ref={overlay} className={`reaction-overlay reaction-${event.reaction}`} style={{
     '--cheers-side': from.x <= to.x ? -1 : 1,
     '--strike-angle': `${Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI + 90}deg`,
     '--reaction-from-x': `clamp(var(--seat-edge-x), ${from.x}%, calc(100% - var(--seat-edge-x)))`,
@@ -80,8 +88,10 @@ function ReactionAnimation({ event, room, mySeat, audio }: {
     '--reaction-to-y': seatTop(to.y),
     '--reaction-delay': `${delay}ms`, '--reaction-duration': `${definition.duration}ms`
   } as CSSProperties} aria-hidden="true">
-    <Animation />
-  </div>;
+    {event.reaction !== 'riverKing' && <Animation />}
+  </div>{event.reaction === 'riverKing' && kingTarget && createPortal(<div className="river-king-avatar" style={{
+    '--reaction-delay': `${delay}ms`, '--reaction-duration': `${definition.duration}ms`
+  } as CSSProperties}><Animation /></div>, kingTarget)}</>;
 }
 
 export function TableReactions({ room, mySeat, reactions, audio }: {

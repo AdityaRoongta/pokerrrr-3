@@ -60,6 +60,21 @@ export function LaughArt() {
 // an accessible reduced-motion alternative without animating the picker itself.
 function UploadedArt({ name, animated = false }: { name: string; animated?: boolean }) {
   const still = `/reactions/${name}.png`;
+  if (!animated) {
+    // Frame the visible artwork rather than its transparent GIF canvas. All
+    // picker icons share the same visual envelope as the existing SVG icons.
+    const frames: Record<string, { viewBox: string; width: number; height: number }> = {
+      'lucky-bastard': { viewBox: '41 58 365 296', width: 437, height: 399 },
+      'bad-beat': { viewBox: '181 6 356 233', width: 724, height: 241 },
+      'river-king': { viewBox: '242 9 249 228', width: 724, height: 248 }
+    };
+    const frame = frames[name];
+    return <svg viewBox="0 0 100 100" aria-hidden="true">
+      <svg x="8" y="8" width="84" height="84" viewBox={frame.viewBox}>
+        <image href={still} width={frame.width} height={frame.height} />
+      </svg>
+    </svg>;
+  }
   return <picture className="uploaded-reaction-art">
     {animated && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
     <img src={animated ? `/reactions/${name}.gif` : still} alt="" aria-hidden="true" draggable={false} />
@@ -68,8 +83,8 @@ function UploadedArt({ name, animated = false }: { name: string; animated?: bool
 function LuckyArt() { return <UploadedArt name="lucky-bastard" />; }
 function BadBeatArt() { return <UploadedArt name="bad-beat" />; }
 function RiverKingArt() { return <UploadedArt name="river-king" />; }
-function LuckyAnimation() { return <div className="reaction-at-target chip-celebration lucky-celebration"><UploadedArt name="lucky-bastard" animated /></div>; }
-function BadBeatAnimation() { return <div className="reaction-at-target chip-celebration bad-beat-celebration"><UploadedArt name="bad-beat" animated /></div>; }
+function LuckyAnimation() { return <div className="social-flight uploaded-flight lucky-celebration"><UploadedArt name="lucky-bastard" animated /></div>; }
+function BadBeatAnimation() { return <div className="social-flight uploaded-flight bad-beat-celebration"><UploadedArt name="bad-beat" animated /></div>; }
 function RiverKingAnimation() { return <div className="reaction-at-target river-king-celebration"><UploadedArt name="river-king" animated /></div>; }
 function CheersAnimation() {
   return <>

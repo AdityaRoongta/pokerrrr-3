@@ -36,7 +36,7 @@ function playerId() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 const fmt = (n: number) => new Intl.NumberFormat('en-IN').format(n || 0);
-const equityLabel = (value: number, exact: boolean) => `${exact ? '' : '≈'}${value.toFixed(exact ? 1 : 0)}%`;
+const equityLabel = (value: number, exact: boolean) => `${exact ? '' : '≈'}${value.toFixed(0)}%`;
 const gameName: Record<string, string> = {
   NLH: 'Texas Hold’em',
   PLO4: '4-card Omaha',
@@ -683,7 +683,7 @@ export default function Home() {
         <Card value={c} small size="normal" highlight={Boolean(effects.resultReady && focusedWinner?.id === room.me && focusedHand?.holeCards?.includes(c))} dim={Boolean(effects.resultReady && focusedWinner?.id === room.me && focusedHand?.boardCards?.length && !focusedHand.holeCards.includes(c))} />
       </span>) : <span className="personal-cards-placeholder">{room?.game || 'NLH'} · Your cards</span>}
     </div>
-    {equity && me?.inHand && !me.folded && <span className={`showdown-equity personal-equity ${equity.updating ? 'is-updating' : ''}`} aria-label={equity.updating ? 'Your showdown equity is updating' : `Your showdown equity ${equity.equities[me.id]?.toFixed(equity.exact ? 1 : 0)} percent${equity.exact ? '' : ', estimated'}`}>{equity.equities[me.id] === undefined ? '…' : equityLabel(equity.equities[me.id], equity.exact)}</span>}
+    {equity && me?.inHand && !me.folded && <span className={`showdown-equity personal-equity ${equity.updating ? 'is-updating' : ''}`} aria-label={equity.updating ? 'Your showdown equity is updating' : `Your showdown equity ${equity.equities[me.id]?.toFixed(0)} percent${equity.exact ? '' : ', estimated'}`}>{equity.equities[me.id] === undefined ? '…' : equityLabel(equity.equities[me.id], equity.exact)}</span>}
   </div>;
   return <div ref={appViewport} className={`app ${room ? 'in-game' : ''} ${social.open ? 'chat-active' : ''}`} onPointerDownCapture={() => audio.current?.unlock()} onKeyDownCapture={() => audio.current?.unlock()}>
 
@@ -858,7 +858,7 @@ export default function Home() {
                     </strong>
                     {p.seat === room.dealer && <b className="dealer-chip">D</b>}
                   </div>
-                  {equity && p.id !== room.me && p.inHand && !p.folded && <span className={`showdown-equity ${equity.updating ? 'is-updating' : ''}`} aria-label={equity.updating ? `${p.name} showdown equity is updating` : `${p.name} showdown equity ${equity.equities[p.id]?.toFixed(equity.exact ? 1 : 0)} percent${equity.exact ? '' : ', estimated'}`}>
+                  {equity && p.id !== room.me && p.inHand && !p.folded && <span className={`showdown-equity ${equity.updating ? 'is-updating' : ''}`} aria-label={equity.updating ? `${p.name} showdown equity is updating` : `${p.name} showdown equity ${equity.equities[p.id]?.toFixed(0)} percent${equity.exact ? '' : ', estimated'}`}>
                     {equity.equities[p.id] === undefined ? '…' : equityLabel(equity.equities[p.id], equity.exact)}
                   </span>}
                   {p.disconnected && !demo.current ? <span className="seat-state disconnected" role="status">Disconnected</span> : p.away && <span className="seat-state">Sit out</span>}

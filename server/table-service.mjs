@@ -81,6 +81,10 @@ export class TableService {
         at: Date.now(), version: room.version, hand: room.completed + (room.phase === 'showdown' ? 0 : 1), code: room.code
       });
     }
+    for (const event of room.riverKings || []) {
+      const key = `river-king:${event.id}`;
+      if (!await tx.get(key)) await tx.put(key, event);
+    }
     await tx.put(`room:${room.code}`, room);
     // A completed hand is immutable apart from voluntary reveals and Rabbit Hunt.
     // Persist those post-hand public events too, while preserving the original

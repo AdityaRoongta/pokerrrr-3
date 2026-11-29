@@ -56,21 +56,36 @@ function TomatoSplat() {
 export function LaughArt() {
   return <svg {...svgProps}><circle cx="50" cy="49" r="35" fill="#bc9254" stroke="#81613a" strokeWidth="2" /><path d="M26 39Q34 29 42 39M58 39Q66 29 74 39" stroke="#54382c" strokeWidth="5" strokeLinecap="round" /><path d="M29 50Q50 62 72 50Q68 80 50 80Q32 80 29 50Z" fill="#613427" /><path d="M33 53Q50 61 68 53L65 61H37Z" fill="#fff2cf" /><path d="M39 74Q50 64 61 74" fill="#e87d77" /><path className="laugh-tear" d="M17 44Q2 57 11 65Q22 70 24 58Z" fill="#9cbbb8" /><path className="laugh-tear" d="M83 44Q98 57 89 65Q78 70 76 58Z" fill="#9cbbb8" /></svg>;
 }
-function PunchArt() {
-  const leather = useId();
-  const cuff = useId();
-  return <svg {...svgProps}>
-    <defs>
-      <radialGradient id={leather} cx=".35" cy=".25" r=".78"><stop stopColor="#e78872" /><stop offset=".42" stopColor="#aa483c" /><stop offset=".84" stopColor="#712923" /><stop offset="1" stopColor="#4d201e" /></radialGradient>
-      <linearGradient id={cuff}><stop stopColor="#332722" /><stop offset=".45" stopColor="#5e4b40" /><stop offset="1" stopColor="#281d19" /></linearGradient>
-    </defs>
-    <path d="M26 66C15 60 13 48 17 36C16 24 25 14 39 11C56 7 74 12 82 24C91 37 88 53 81 63C77 70 71 73 65 77L60 87L25 79Z" fill={`url(#${leather})`} stroke="#532522" strokeWidth="1.4" />
-    <path d="M20 51C22 41 31 40 38 47C43 53 46 63 52 65C43 71 39 76 30 72C23 69 18 60 20 51Z" fill="#923e35" stroke="#632924" strokeWidth="1.4" />
-    <path d="M24 72L66 77L62 91Q42 94 22 86Z" fill={`url(#${cuff})`} stroke="#281b17" strokeWidth="1.4" />
-    <path d="M28 77L61 81M29 84L58 88M35 41Q44 45 47 54M66 20Q80 27 82 42" stroke="#d6ac99" strokeWidth="1" strokeDasharray="2 2" opacity=".64" />
-    <path d="M29 26Q42 16 60 19" stroke="#f8b3a3" strokeWidth="2" opacity=".5" strokeLinecap="round" />
-  </svg>;
+// Keep uploaded GIF bytes intact. Still frames provide matching picker icons and
+// an accessible reduced-motion alternative without animating the picker itself.
+function UploadedArt({ name, animated = false }: { name: string; animated?: boolean }) {
+  const still = `/reactions/${name}.png`;
+  if (!animated) {
+    // Frame the visible artwork rather than its transparent GIF canvas. All
+    // picker icons share the same visual envelope as the existing SVG icons.
+    const frames: Record<string, { viewBox: string; width: number; height: number }> = {
+      'lucky-bastard': { viewBox: '41 58 365 296', width: 437, height: 399 },
+      'bad-beat': { viewBox: '181 6 356 233', width: 724, height: 241 },
+      'river-king': { viewBox: '242 9 249 228', width: 724, height: 248 }
+    };
+    const frame = frames[name];
+    return <svg viewBox="0 0 100 100" aria-hidden="true">
+      <svg x="8" y="8" width="84" height="84" viewBox={frame.viewBox}>
+        <image href={still} width={frame.width} height={frame.height} />
+      </svg>
+    </svg>;
+  }
+  return <picture className="uploaded-reaction-art">
+    {animated && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
+    <img src={animated ? `/reactions/${name}.gif` : still} alt="" aria-hidden="true" draggable={false} />
+  </picture>;
 }
+function LuckyArt() { return <UploadedArt name="lucky-bastard" />; }
+function BadBeatArt() { return <UploadedArt name="bad-beat" />; }
+function RiverKingArt() { return <UploadedArt name="river-king" />; }
+function LuckyAnimation() { return <div className="social-flight uploaded-flight lucky-celebration"><UploadedArt name="lucky-bastard" animated /></div>; }
+function BadBeatAnimation() { return <div className="social-flight uploaded-flight bad-beat-celebration"><UploadedArt name="bad-beat" animated /></div>; }
+function RiverKingAnimation() { return <div className="reaction-at-target river-king-celebration"><UploadedArt name="river-king" animated /></div>; }
 function CheersAnimation() {
   return <>
     <div className="cheers-glass cheers-sender"><SingleMug /></div>
@@ -79,10 +94,12 @@ function CheersAnimation() {
 }
 function TomatoAnimation() { return <><div className="social-flight tomato-flight"><TomatoArt /></div><div className="reaction-at-target tomato-splat"><TomatoSplat /></div></>; }
 function LaughAnimation() { return <div className="social-flight laugh-flight"><div className="laugh-bounce"><LaughArt /></div></div>; }
-function PunchAnimation() { return <><div className="social-flight punch-flight"><PunchArt /></div></>; }
+
 export const reactionRenderers: Record<string, { Icon: ComponentType; Animation: ComponentType; sound: PokerSound }> = {
   cheers: { Icon: CheersArt, Animation: CheersAnimation, sound: 'cheers' },
   tomato: { Icon: TomatoArt, Animation: TomatoAnimation, sound: 'tomato' },
   laugh: { Icon: LaughArt, Animation: LaughAnimation, sound: 'laugh' },
-  punch: { Icon: PunchArt, Animation: PunchAnimation, sound: 'punch' }
+  lucky: { Icon: LuckyArt, Animation: LuckyAnimation, sound: 'lucky' },
+  badBeat: { Icon: BadBeatArt, Animation: BadBeatAnimation, sound: 'badBeat' },
+  riverKing: { Icon: RiverKingArt, Animation: RiverKingAnimation, sound: 'win' }
 };

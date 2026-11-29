@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.18 — 29 November 2026
+
+- Add Lucky Bastard and Bad Beat to the six-reaction menu; retire Punch.
+- Add exact-equity automatic River King celebrations.
+- Use approved animation artwork, matching icons and sender-to-recipient travel.
+
+[Release notes](docs/releases/v2.1.18.md)
+
 ## v2.1.17 — 28 November 2026
 
 - Keep overlapping showdown hole cards opaque and winning indices legible.

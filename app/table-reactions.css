@@ -104,3 +104,24 @@
   .laugh-tear { display: none; }
   .tomato-splat { animation-name: reaction-caption; }
 }
+
+.uploaded-flight { width: 84px; height: 84px; animation-name: uploaded-travel; }
+/* Both manual uploads land at the existing 400 ms sound/contact point. */
+@keyframes uploaded-travel {
+  0% { opacity: 0; left: var(--reaction-from-x); top: var(--reaction-from-y); }
+  3% { opacity: 1; }
+  22.222%, 80% { opacity: 1; left: var(--reaction-to-x); top: var(--reaction-to-y); }
+  100% { opacity: 0; left: var(--reaction-to-x); top: var(--reaction-to-y); }
+}
+/* Uploaded artwork keeps its original aspect ratio, including the wide banners. */
+.uploaded-reaction-art { display: block; width: 100%; height: 100%; }
+.uploaded-reaction-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.bad-beat-celebration { width: 128px; height: 64px; }
+.river-king-celebration { width: 128px; height: 64px; animation: chip-arrive var(--reaction-duration) both; animation-delay: var(--reaction-delay); }
+@keyframes chip-arrive { 0% { opacity: 0; scale: .45; } 15%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .8; } }
+@media (prefers-reduced-motion: reduce) {
+  .uploaded-flight, .river-king-celebration, .river-king-avatar { animation-name: reaction-caption; }
+}
+
+.river-king-avatar { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 5; background: #102c40; animation: chip-arrive var(--reaction-duration) both; animation-delay: var(--reaction-delay); }
+.river-king-avatar .river-king-celebration { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; transform: none; animation: none; }

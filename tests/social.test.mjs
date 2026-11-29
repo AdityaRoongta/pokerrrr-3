@@ -79,9 +79,9 @@ test('only two effects play concurrently, sender cooldown persists and closure c
   assert.equal((await f.social.history('ABC234')).entries.length, 4);
 });
 
-test('all five selectable reactions persist, broadcast their own effect and leave poker unchanged', async () => {
+test('all six selectable reactions persist, broadcast their own effect and leave poker unchanged', async () => {
   const f = await fixture();
-  const catalogue = ['chappal', 'cheers', 'tomato', 'laugh', 'punch'];
+  const catalogue = ['chappal', 'cheers', 'tomato', 'laugh', 'lucky', 'badBeat'];
   for (const [index, id] of catalogue.entries()) {
     const now = 10000 + index * 3000;
     const sent = await f.social.send(a, reaction(1, { reaction: id }), 'reaction', now);
@@ -217,4 +217,12 @@ test('idle reaction maintenance performs no writes; queue expiry still persists 
   assert.equal(writes, 1, 'Expired playing state is cleaned up once');
   await f.social.drain('ABC234', 20001);
   assert.equal(writes, 1);
+});
+
+test('automatic River King and retired Punch cannot enter the manual reaction transport', async () => {
+  const f = await fixture();
+  for (const id of ['riverKing', 'punch']) {
+    await assert.rejects(f.social.send(a, reaction(1, { reaction: id }), 'reaction', 10000), /Unknown reaction/);
+  }
+  assert.equal((await f.social.history('ABC234')).entries.length, 0);
 });

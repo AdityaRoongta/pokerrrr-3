@@ -327,7 +327,7 @@ export async function runApiSuite(base, restart, environment = 'staging') {
     assert.equal(layoutCheck.status, environment === 'production' ? 404 : 200);
     await layoutCheck.arrayBuffer();
     const games = new Set();
-    const extraReactions = ['cheers', 'tomato', 'laugh', 'punch'];
+    const extraReactions = ['cheers', 'tomato', 'laugh', 'lucky', 'badBeat'];
     let nextCatalogueAt = Date.now() + 3000;
     for (let i = 0; i < 7; i++) {
       room = await api(host, null, code);

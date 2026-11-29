@@ -46,7 +46,7 @@ export function RunoutVote({
           {p.id === room.me ? ' (you)' : ''}
         </span>
         <small>
-          {p.id === room.me && p.choice ? p.choice === 2 ? 'Twice' : 'Once' : p.hasVoted ? '✓' : '—'}
+          {p.choice ? p.choice === 2 ? 'Twice' : 'Once' : '—'}
         </small>
       </div>)}
     </div>

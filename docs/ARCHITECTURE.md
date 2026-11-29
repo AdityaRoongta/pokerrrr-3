@@ -43,7 +43,7 @@ by the multiplayer coordinator. Local Wrangler state is separate from deployed d
 - Side pots follow contribution levels. Uncalled excess is returned; odd chips are distributed deterministically.
 - Two runouts require every eligible voter to choose Twice and enough undealt cards. Missing choices default to Once.
 - Payout animation deadlines are enforced by the server before another deal or pending termination.
-- `view()` removes the deck, hides unrevealed cards and sealed votes, and aliases other players' IDs. Never broadcast the stored room directly.
+- `view()` removes the deck, hides unrevealed cards, exposes runout votes to the table, and aliases other players' IDs. Never broadcast the stored room directly.
 - Four-digit PINs use salted PBKDF2 hashes. Login sessions use HttpOnly cookies and expire after 30 days; changing a PIN revokes other sessions.
 
 ## Client and presentation

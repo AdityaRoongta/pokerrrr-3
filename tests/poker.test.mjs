@@ -542,7 +542,7 @@ test('default blinds and starting stack are 25 / 50 and 2500; players can custom
   assert.equal(r.players[1].buyins, 5000);
   assert.equal(r.requests.length, 0);
 });
-test('private runout choices stay sealed for the full five-second voting window', () => {
+test('runout choices are visible while the five-second voting window stays open', () => {
   const r = allInVote();
   assert.equal(r.runVote.deadline - r.runVote.opensAt, 5000);
   const [a, b] = r.runVote.voters;
@@ -551,7 +551,7 @@ test('private runout choices stay sealed for the full five-second voting window'
     choice: 2
   }, r.runVote.opensAt + 10);
   const other = view(r, b.id, r.runVote.opensAt + 20);
-  assert.equal(other.runVote.voters.find(v => v.name === a.name).choice, null);
+  assert.equal(other.runVote.voters.find(v => v.name === a.name).choice, 2);
   assert.equal(other.runVote.voters.find(v => v.name === a.name).hasVoted, true);
   assert.equal(other.players.find(p => p.name === a.name).cards, undefined);
   assert.ok(!JSON.stringify(other).includes(a.id));
@@ -592,7 +592,7 @@ test('Once or missing response keeps the runout single; no early or late votes',
     conservation(r);
   }
 });
-test('votes can be changed privately before the deadline', () => {
+test('votes can be changed before the deadline', () => {
   const r = allInVote();
   choose(r, [2, 2]);
   command(r, r.runVote.voters[0].id, {

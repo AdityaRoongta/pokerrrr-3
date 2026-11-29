@@ -6,6 +6,7 @@ import { ArrowUpRight, Smartphone, Download, History, Layers3, MoreHorizontal, P
 import { useAppViewport } from '../lib/client/use-app-viewport';
 import { PokerAudio } from '../lib/poker-audio';
 import { useTableEffects } from '../lib/use-table-effects';
+import { useShowdownEquity } from '../lib/client/use-showdown-equity';
 import { tableSeatPosition, seatTop } from '../lib/table-presentation.mjs';
 import { RunoutVote, RunoutAnnouncement } from './runout-vote';
 import { TableMotion } from './table-motion';
@@ -136,6 +137,7 @@ export default function Home() {
     && preactionValid(queued, room) && resolvePreaction(queued.choice, room.legal.call)
   );
   const effects = useTableEffects(room, audio.current, autoActing);
+  const equity = useShowdownEquity(room, effects);
   const animationBusy = useRef(false);
   animationBusy.current = effects.presentationBusy;
   const social = useSocial(room, Boolean(demo.current), connection, enableReactions);
@@ -680,6 +682,7 @@ export default function Home() {
         <Card value={c} small size="normal" highlight={Boolean(effects.resultReady && focusedWinner?.id === room.me && focusedHand?.holeCards?.includes(c))} dim={Boolean(effects.resultReady && focusedWinner?.id === room.me && focusedHand?.boardCards?.length && !focusedHand.holeCards.includes(c))} />
       </span>) : <span className="personal-cards-placeholder">{room?.game || 'NLH'} · Your cards</span>}
     </div>
+    {equity && me?.inHand && !me.folded && <span className="showdown-equity personal-equity" aria-label={equity.updating ? 'Your showdown equity is updating' : `Your showdown equity ${equity.equities[me.id]?.toFixed(1)} percent${equity.exact ? '' : ', estimated'}`}>{equity.equities[me.id] === undefined ? '…' : `${equity.exact ? '' : '≈'}${equity.equities[me.id].toFixed(1)}%`}</span>}
   </div>;
   return <div ref={appViewport} className={`app ${room ? 'in-game' : ''} ${social.open ? 'chat-active' : ''}`} onPointerDownCapture={() => audio.current?.unlock()} onKeyDownCapture={() => audio.current?.unlock()}>
 
@@ -854,6 +857,9 @@ export default function Home() {
                     </strong>
                     {p.seat === room.dealer && <b className="dealer-chip">D</b>}
                   </div>
+                  {equity && p.id !== room.me && p.inHand && !p.folded && <span className="showdown-equity" aria-label={equity.updating ? `${p.name} showdown equity is updating` : `${p.name} showdown equity ${equity.equities[p.id]?.toFixed(1)} percent${equity.exact ? '' : ', estimated'}`}>
+                    {equity.equities[p.id] === undefined ? '…' : `${equity.exact ? '' : '≈'}${equity.equities[p.id].toFixed(1)}%`}
+                  </span>}
                   {p.disconnected && !demo.current ? <span className="seat-state disconnected" role="status">Disconnected</span> : p.away && <span className="seat-state">Sit out</span>}
                   {p.inHand && !p.away && !p.disconnected && p.action === 'Check' && !effects.dealing && room.phase !== 'closed' && <span className="player-action">Check</span>}
                   {handActive && p.bet > 0 && p.action !== 'Check' && <div className="seat-bet">● {fmt(p.bet)}</div>}
@@ -876,6 +882,7 @@ export default function Home() {
             {enableReactions && <SpeechBubbles room={room} social={social} />}
             <RunoutVote room={room} now={clock + offset.current} busy={busy} send={send} />
             <RunoutAnnouncement room={room} effects={effects} />
+            {equity && <div className="equity-explainer">{room.runCount === 2 ? `Run ${equity.run} · ` : ''}{equity.updating ? 'Updating equity' : equity.exact ? 'Showdown equity' : 'Estimated showdown equity'} · not side-pot payouts</div>}
 
 
 
@@ -1071,7 +1078,7 @@ export default function Home() {
             }}>Add {minutes} min</button>)}
           </div>}
           <div className="menu-list">
-            {showTestTools && demo.current && <button onClick={previewAllIn}><Layers3 size={18} /> Preview all-in vote</button>}
+            {showTestTools && demo.current && <button onClick={previewAllIn}><Layers3 size={18} /> Preview hand equities</button>}
             {showTestTools && demo.current && live && <button onClick={previewRabbitHunt}>Preview Rabbit Hunt</button>}
             {seated && room.phase !== 'closed' && <>
               <button onClick={() => send('ready')} disabled={controlsBusy || me.pendingSeatAction === 'leave' || room.terminationPending}>

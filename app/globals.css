@@ -6014,6 +6014,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   font-weight: 750;
   white-space: nowrap;
 }
+.in-game .showdown-equity { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.in-game .showdown-equity.is-updating { opacity: .55; }
 .in-game .equity-explainer {
   position: absolute;
   bottom: 2px;

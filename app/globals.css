@@ -6037,3 +6037,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .runout-vote-card > small, .runout-vote-card > .vote-deck-note { font-size: 12px; line-height: 1.3; }
 .runout-vote-card .voter-list > div { font-size: 14px; padding: 4px 0; }
 .runout-vote-card .voter-list small { font-size: 14px; font-weight: 700; }
+
+.layout-setting { display: grid; gap: 6px; margin-block: 12px; }
+.layout-setting select { width: 100%; padding: 8px; font: inherit; }
+.in-game .action-buttons.four-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.in-game .action-buttons.four-buttons > button { white-space: normal; }
+.in-game .four-buttons .is-call small { display: block; }
+.in-game .four-buttons > button.primary, .in-game .four-buttons > button.is-call {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.expand-raise { width: 100%; height: 100%; color: var(--gold); background: transparent; font-size: 24px; }
+.raise-sizing-dialog {
+  position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+  width: min(92vw, 560px); padding: 18px; border: 1px solid var(--gold);
+  border-radius: 12px; background: #19271f; color: white;
+}
+.raise-sizing-dialog::backdrop { background: #0008; }
+.in-game .hand-and-raise .raise-sizing-dialog input[type=range] {
+  position: static; display: block; width: 100%; height: 48px; transform: none; cursor: ew-resize;
+}
+.raise-sizing-dialog button { width: 100%; min-height: 44px; }

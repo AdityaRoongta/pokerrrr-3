@@ -80,8 +80,8 @@ function Card({
 }
 type SliderDrag = { id: number; startY: number; y: number; fraction: number; top: number; bottom: number; left: number };
 
-function RaiseSlider({ fraction, amount, disabled, expand, onSize }: {
-  fraction: number; amount: string; disabled: boolean; expand: boolean; onSize: (fraction: number) => void;
+function RaiseSlider({ fraction, amount, disabled, increments, onSize }: {
+  fraction: number; amount: string; disabled: boolean; increments: number; onSize: (fraction: number) => void;
 }) {
   const [drag, setDrag] = useState<SliderDrag | null>(null);
   useEffect(() => {
@@ -103,15 +103,16 @@ function RaiseSlider({ fraction, amount, disabled, expand, onSize }: {
       min={0} max={1000} step={1} value={Math.round(fraction * 1000)} disabled={disabled}
       style={{ '--range-fill': `${fraction * 100}%` } as React.CSSProperties}
       onChange={event => onSize(Number(event.target.value) / 1000)} />
-    {expand && !disabled && <div className="raise-drag-surface" aria-hidden="true"
+    {!disabled && <div className="raise-drag-surface" aria-hidden="true"
       onPointerDown={event => {
-        if (!expand || !event.isPrimary || event.button !== 0) return;
+        if (!event.isPrimary || event.button !== 0) return;
         event.preventDefault();
         const input = event.currentTarget;
         (input.previousElementSibling as HTMLInputElement)?.focus({ preventScroll: true });
         input.setPointerCapture(event.pointerId);
         const rect = input.getBoundingClientRect();
-        const height = Math.min(440, window.innerHeight * 0.6);
+        const desiredHeight = Math.max(rect.height + 32, 160 + 8 * increments);
+        const height = Math.min(desiredHeight, 440, window.innerHeight * 0.6);
         const bottom = Math.min(window.innerHeight - 8, Math.max(height + 8, event.clientY + Math.max(36, fraction * height)));
         setDrag({ id: event.pointerId, startY: event.clientY, y: event.clientY, fraction,
           top: bottom - height, bottom, left: rect.left + rect.width / 2 });
@@ -724,6 +725,8 @@ export default function Home() {
     raiseMax = l?.max || 0,
     raiseValid = Boolean(l && Number.isSafeInteger(raise) && raise >= raiseMin && raise <= raiseMax),
     raiseValue = Math.min(raiseMax, Math.max(raiseMin, raise || raiseMin));
+  const raiseStep = Math.max(1, Number(room?.settings?.bb || 50));
+  const raiseDisabled = !myTurn || controlsBusy || !l?.canRaise || !raiseValid;
   const readyPlayers = visiblePlayers.filter((p: any) => p.stack > 0 && !p.away).length;
   const turnFraction = Math.max(0, Math.min(1, (room?.deadline - clock - offset.current) / ((room?.settings.timer || 15) * 1000)));
   const nextHandFraction = Math.max(0, Math.min(1, (room?.nextDealAt - clock - offset.current) / 3000));
@@ -997,14 +1000,13 @@ export default function Home() {
                           aria-pressed={selectedShortcut === 'All In'} onClick={() => { setSelectedShortcut('All In'); setRaise(l.max); }}>All In</button>
                       </div>
                       <div className="raise-slider-control">
-                        <RaiseSlider key={room.game} expand={room.game === 'NLH'} amount={fmt(raiseValue)}
-                          disabled={!myTurn || controlsBusy || !l?.canRaise || raiseMin === raiseMax}
+                        <RaiseSlider key={room.game} increments={Math.ceil((raiseMax - raiseMin) / raiseStep)} amount={fmt(raiseValue)}
+                          disabled={raiseDisabled || raiseMin === raiseMax}
                           fraction={raiseMax > raiseMin ? Math.sqrt((raiseValue - raiseMin) / (raiseMax - raiseMin)) : 0}
                           onSize={fraction => {
                             setSelectedShortcut('');
                             const raw = raiseMin + (raiseMax - raiseMin) * fraction * fraction;
-                            const blind = Math.max(1, Number(room.settings?.bb || 50));
-                            setRaise(fraction === 1 ? raiseMax : fraction === 0 ? raiseMin : clampRaise(Math.round(raw / blind) * blind));
+                            setRaise(fraction === 1 ? raiseMax : fraction === 0 ? raiseMin : clampRaise(Math.round(raw / raiseStep) * raiseStep));
                           }} />
                       </div>
                     </div>
@@ -1017,7 +1019,7 @@ export default function Home() {
                       <button className="secondary check-call is-call" disabled={controlsBusy || !myTurn || !l?.call}
                         onClick={() => send('call')}><span>Call</span>{displayedCall > 0 && <span className="call-button-amount">{fmt(displayedCall)}</span>}</button>
                     </> : <button className={`secondary check-call${displayedCall > 0 ? ' is-call' : ''}`} disabled={controlsBusy || (myTurn && !l) || (!myTurn && (!canQueueAction || Boolean(displayedCall)))} aria-pressed={!myTurn && preaction === 'check'} onClick={() => myTurn ? send(l?.call ? 'call' : 'check') : selectPreaction('check')}>{displayedCall ? `Call ${fmt(displayedCall)}` : 'Check'}</button>}
-                    <button className="primary" disabled={!myTurn || controlsBusy || !l?.canRaise || !raiseValid} onClick={() => void send('raise', { amount: raise })}>
+                    <button className="primary" disabled={raiseDisabled} onClick={() => void send('raise', { amount: raise })}>
                       <span className="raise-button-label">Raise</span>
                       <span className="raise-button-amount">{myTurn && l?.canRaise ? fmt(raise) : '—'}</span>
                     </button>

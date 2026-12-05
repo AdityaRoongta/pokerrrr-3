@@ -44,14 +44,10 @@ test('household is matched first in either direction without merging individual 
       net: 400 * sign
     }];
     const result = suggestedPayments(totals, householdPair(totals));
-    assert.deepEqual(result[0], {
-      from: sign === 1 ? 'arun' : 'ishita',
-      to: sign === 1 ? 'ishita' : 'arun',
-      fromName: sign === 1 ? 'Dunzo' : 'Ishita',
-      toName: sign === 1 ? 'Ishita' : 'Dunzo',
-      amount: 300
-    });
-    assert.equal(result[1].amount, 400);
+    const routes = result.map(p => [p.fromName, p.toName, p.amount]);
+    assert.deepEqual(routes, sign === 1
+      ? [['Dunzo', 'Ishita', 300], ['Dunzo', 'Varun', 400]]
+      : [['Varun', 'Ishita', 400]]);
     assert.equal(totals[0].net, -700 * sign);
   }
   const totals = [{
@@ -69,13 +65,22 @@ test('household is matched first in either direction without merging individual 
   }];
   assert.ok(suggestedPayments(totals, householdPair(totals)).every(p => p.to === 'c'));
 });
+test('Ishita receives Dunzo winnings even when she did not play', () => {
+  const totals = [{id: 'd', name: 'Arun', net: 500}, {id: 'v', name: 'Varun', net: -500}];
+  const pair = householdPair(totals, [{id: 'i', name: 'Ishita'}]);
+  assert.deepEqual(suggestedPayments(totals, pair), [{
+    from: 'v', fromName: 'Varun', to: 'i', toName: 'Ishita', amount: 500
+  }]);
+});
+
 test('aggregated suggestions reconcile every individual net, including absent and break-even players', () => {
   const games = historyExamples(now),
     totals = aggregateGames(games),
     payments = suggestedPayments(totals, householdPair(totals));
   assert.equal(totals.reduce((n, p) => n + p.net, 0), 0);
+  const credit = Math.max(0, totals.find(p => p.name === 'Dunzo').net);
   for (const p of totals) {
-    assert.equal(payments.reduce((n, t) => n + (t.to === p.id ? t.amount : 0) - (t.from === p.id ? t.amount : 0), 0), p.net);
+    assert.equal(payments.reduce((n, t) => n + (t.to === p.id ? t.amount : 0) - (t.from === p.id ? t.amount : 0), 0), p.net + (p.name === 'Ishita' ? credit : p.name === 'Dunzo' ? -credit : 0));
   }
   assert.ok(totals.find(p => p.name === 'Saboo').games < 8);
   assert.ok(payments.every(p => p.from !== p.to && Number.isInteger(p.amount) && p.amount > 0));
@@ -291,7 +296,8 @@ test('staging reset replaces all closed history once, preserving active play and
     assert.ok(game.closedAt >= historyRange('2026-10-19', '2026-10-25').start && game.closedAt <= now);
   }
   const totals = aggregateGames(games), payments = suggestedPayments(totals, householdPair(totals, roster));
-  for (const p of totals) assert.equal(payments.reduce((sum, t) => sum + (t.to === p.id ? t.amount : 0) - (t.from === p.id ? t.amount : 0), 0), p.net);
+  const credit = Math.max(0, totals.find(p => p.name === 'Dunzo').net);
+  for (const p of totals) assert.equal(payments.reduce((sum, t) => sum + (t.to === p.id ? t.amount : 0) - (t.from === p.id ? t.amount : 0), 0), p.net + (p.name === 'Ishita' ? credit : p.name === 'Dunzo' ? -credit : 0));
   values.set('session:NEW', {code: 'NEW'});
   assert.deepEqual(await resetStagingHistory(store, {...args, now: now + 86400000}), result);
   assert.ok(values.has('session:NEW'), 'a retry must not erase games played after the reset');
@@ -327,7 +333,8 @@ test('settlement transfers reconcile independent player balances across varied s
       assert.equal(totals.find(p => p.id === String(index)).net, expected[index]);
       const received = transfers.filter(p => p.to === String(index)).reduce((sum, p) => sum + p.amount, 0);
       const sent = transfers.filter(p => p.from === String(index)).reduce((sum, p) => sum + p.amount, 0);
-      assert.equal(received - sent, expected[index]);
+      const credit = Math.max(0, expected[0]);
+      assert.equal(received - sent, expected[index] + (index === 1 ? credit : index === 0 ? -credit : 0));
     }
   }
 });

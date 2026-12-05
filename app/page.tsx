@@ -95,6 +95,7 @@ export default function Home() {
     [install, setInstall] = useState<any>(null),
     [clock, setClock] = useState(Date.now()),
     [confirm, setConfirm] = useState(''),
+    [fourButtons, setFourButtons] = useState(false),
     [sound, setSound] = useState(true),
     [preaction, setPreaction] = useState<'fold' | 'check-fold' | 'check' | null>(null),
     [selectedWinner, setSelectedWinner] = useState(''),
@@ -102,6 +103,11 @@ export default function Home() {
     [selectedRun, setSelectedRun] = useState(0),
     [selectedSeat, setSelectedSeat] = useState<number | null>(null),
     [foldDecision, setFoldDecision] = useState<string | null>(null);
+  const sizingDialog = useRef<HTMLDialogElement>(null);
+  const layoutKey = room?.me ? `hg-action-layout:${room.me}` : '';
+  useEffect(() => {
+    setFourButtons(Boolean(layoutKey && localStorage.getItem(layoutKey) === 'four'));
+  }, [layoutKey]);
   const appViewport = useAppViewport(Boolean(room));
   const finalRankings = panel === 'ledger' && room?.phase === 'closed';
   useEffect(() => {
@@ -668,6 +674,14 @@ export default function Home() {
     raiseMax = l?.max || 0,
     raiseValid = Boolean(l && Number.isSafeInteger(raise) && raise >= raiseMin && raise <= raiseMax),
     raiseValue = Math.min(raiseMax, Math.max(raiseMin, raise || raiseMin));
+  const raiseSlider = <input type="range" aria-label="Raise amount slider" aria-valuetext={fmt(raiseValue)} min={0} max={1000} step={1} value={raiseMax > raiseMin ? Math.round(Math.sqrt((raiseValue - raiseMin) / (raiseMax - raiseMin)) * 1000) : 0} disabled={!myTurn || controlsBusy || !l?.canRaise || raiseMin === raiseMax} onChange={e => {
+                          setSelectedShortcut('');
+                          const fraction = Number(e.target.value) / 1000;
+                          const raw = raiseMin + (raiseMax - raiseMin) * fraction * fraction;
+                          const blind = Math.max(1, Number(room.settings?.bb || 50));
+                          const snapped = Math.round(raw / blind) * blind;
+                          setRaise(Number(e.target.value) === 1000 ? raiseMax : clampRaise(snapped));
+                        }} style={{ '--range-fill': `${raiseMax > raiseMin ? Math.sqrt((raiseValue - raiseMin) / (raiseMax - raiseMin)) * 100 : 0}%` } as React.CSSProperties} />;
   const readyPlayers = visiblePlayers.filter((p: any) => p.stack > 0 && !p.away).length;
   const turnFraction = Math.max(0, Math.min(1, (room?.deadline - clock - offset.current) / ((room?.settings.timer || 15) * 1000)));
   const nextHandFraction = Math.max(0, Math.min(1, (room?.nextDealAt - clock - offset.current) / 3000));
@@ -941,20 +955,27 @@ export default function Home() {
                           aria-pressed={selectedShortcut === 'All In'} onClick={() => { setSelectedShortcut('All In'); setRaise(l.max); }}>All In</button>
                       </div>
                       <div className="raise-slider-control">
-                        <input type="range" aria-label="Raise amount slider" aria-valuetext={fmt(raiseValue)} min={0} max={1000} step={1} value={raiseMax > raiseMin ? Math.round(Math.sqrt((raiseValue - raiseMin) / (raiseMax - raiseMin)) * 1000) : 0} disabled={!myTurn || controlsBusy || !l?.canRaise || raiseMin === raiseMax} onChange={e => {
-                          setSelectedShortcut('');
-                          const fraction = Number(e.target.value) / 1000;
-                          const raw = raiseMin + (raiseMax - raiseMin) * fraction * fraction;
-                          const blind = Math.max(1, Number(room.settings?.bb || 50));
-                          const snapped = Math.round(raw / blind) * blind;
-                          setRaise(Number(e.target.value) === 1000 ? raiseMax : clampRaise(snapped));
-                        }} style={{ '--range-fill': `${raiseMax > raiseMin ? Math.sqrt((raiseValue - raiseMin) / (raiseMax - raiseMin)) * 100 : 0}%` } as React.CSSProperties} />
+                        {room.game === 'NLH' ? <>
+                          <button type="button" className="expand-raise" aria-label="Expand raise amount slider" aria-haspopup="dialog"
+                            disabled={!myTurn || controlsBusy || !l?.canRaise || raiseMin === raiseMax}
+                            onClick={() => sizingDialog.current?.showModal()}>↕</button>
+                          {myTurn && l?.canRaise && !controlsBusy && <dialog ref={sizingDialog} className="raise-sizing-dialog" aria-label="Set raise amount">
+                            <label>Raise to <strong>{fmt(raiseValue)}</strong></label>
+                            {raiseSlider}
+                            <button type="button" onClick={() => sizingDialog.current?.close()}>Done</button>
+                          </dialog>}
+                        </> : raiseSlider}
                       </div>
                     </div>
                   </div>
-                  <div className="action-buttons">
+                  <div className={fourButtons ? "action-buttons four-buttons" : "action-buttons"}>
                     <button className="fold" disabled={controlsBusy || (myTurn && !l) || (!myTurn && !canQueueAction)} aria-pressed={!myTurn && preaction === (displayedCall ? 'fold' : 'check-fold')} onClick={() => myTurn ? requestFold() : selectPreaction(displayedCall ? 'fold' : 'check-fold')}>{!myTurn && !displayedCall ? 'Check / Fold' : 'Fold'}</button>
-                    <button className={`secondary check-call${displayedCall > 0 ? ' is-call' : ''}`} disabled={controlsBusy || (myTurn && !l) || (!myTurn && (!canQueueAction || Boolean(displayedCall)))} aria-pressed={!myTurn && preaction === 'check'} onClick={() => myTurn ? send(l?.call ? 'call' : 'check') : selectPreaction('check')}>{displayedCall ? `Call ${fmt(displayedCall)}` : 'Check'}</button>
+                    {fourButtons ? <>
+                      <button className="secondary check-call" disabled={controlsBusy || Boolean(displayedCall) || (myTurn ? !l : !canQueueAction)}
+                        aria-pressed={!myTurn && preaction === 'check'} onClick={() => myTurn ? send('check') : selectPreaction('check')}>Check</button>
+                      <button className="secondary check-call is-call" disabled={controlsBusy || !myTurn || !l?.call}
+                        onClick={() => send('call')}>Call{displayedCall > 0 && <small>{fmt(displayedCall)}</small>}</button>
+                    </> : <button className={`secondary check-call${displayedCall > 0 ? ' is-call' : ''}`} disabled={controlsBusy || (myTurn && !l) || (!myTurn && (!canQueueAction || Boolean(displayedCall)))} aria-pressed={!myTurn && preaction === 'check'} onClick={() => myTurn ? send(l?.call ? 'call' : 'check') : selectPreaction('check')}>{displayedCall ? `Call ${fmt(displayedCall)}` : 'Check'}</button>}
                     <button className="primary" disabled={!myTurn || controlsBusy || !l?.canRaise || !raiseValid} onClick={() => void send('raise', { amount: raise })}>
                       <span className="raise-button-label">Raise</span>
                       <span className="raise-button-amount">{myTurn && l?.canRaise ? fmt(raise) : '—'}</span>
@@ -1073,6 +1094,15 @@ export default function Home() {
 
         {panel === 'menu' && <>
           <h2>Table Menu</h2>
+          <label className="layout-setting">Button layout
+            <select value={fourButtons ? 'four' : 'three'} onChange={event => {
+              setFourButtons(event.target.value === 'four');
+              localStorage.setItem(layoutKey, event.target.value);
+            }}>
+              <option value="three">3 buttons · Fold, Check/Call, Raise</option>
+              <option value="four">4 buttons · Fold, Check, Call, Raise</option>
+            </select>
+          </label>
           {room.sessionEndsAt > clock + offset.current && !room.terminationPending && <div className="session-extensions" aria-label="Extend session">
             {[15, 30].map(minutes => <button key={minutes} disabled={controlsBusy} onClick={async () => {
               if (await send('extend_session', {minutes})) setPanel('');

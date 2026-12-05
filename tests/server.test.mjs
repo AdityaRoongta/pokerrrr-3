@@ -439,6 +439,7 @@ test('completed hands archive starting stacks, private dealt cards and timestamp
   assert.deepEqual(raw.handAudit.players.map(player => player.seat), [0, 1, 2]);
   assert.equal(raw.handAudit.startedAt, startedAt);
   assert.deepEqual(raw.handAudit.blinds.map(blind => blind.amount), [5, 10]);
+  assert.deepEqual(raw.handAudit.blinds.map(blind => blind.at), [startedAt, startedAt]);
   for (const player of raw.handAudit.players) {
     assert.deepEqual(player.holeCards, raw.players.find(seat => seat.id === player.playerId).cards);
   }

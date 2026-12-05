@@ -6042,18 +6042,25 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .layout-setting select { width: 100%; padding: 8px; font: inherit; }
 .in-game .action-buttons.four-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .in-game .action-buttons.four-buttons > button { white-space: normal; }
-.in-game .four-buttons .is-call small { display: block; }
-.in-game .four-buttons > button.primary, .in-game .four-buttons > button.is-call {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+.in-game .hand-and-raise + .action-buttons.four-buttons > button {
+  display: flex; flex-flow: column nowrap; align-items: center; justify-content: center;
+  gap: 2px; padding: 3px; line-height: 1.1;
 }
-.expand-raise { width: 100%; height: 100%; color: var(--gold); background: transparent; font-size: 24px; }
-.raise-sizing-dialog {
-  position: fixed; inset: 0; margin: auto; box-sizing: border-box;
-  width: min(92vw, 560px); padding: 18px; border: 1px solid var(--gold);
-  border-radius: 12px; background: #19271f; color: white;
+.in-game .hand-and-raise + .four-buttons > button > span { margin: 0; line-height: 1.1; }
+.in-game .hand-and-raise + .four-buttons > button > :is(.call-button-amount, .raise-button-amount) {
+  font-size: .85em; font-weight: 600; color: inherit; font-variant-numeric: tabular-nums;
 }
-.raise-sizing-dialog::backdrop { background: #0008; }
-.in-game .hand-and-raise .raise-sizing-dialog input[type=range] {
-  position: static; display: block; width: 100%; height: 48px; transform: none; cursor: ew-resize;
+.held-raise-track {
+  position: fixed; z-index: 100; width: 24px; transform: translateX(-50%); border-radius: 16px;
+  background: #25392f; box-shadow: 0 0 0 2px #d9bb82, 0 4px 20px #0008; pointer-events: none;
 }
-.raise-sizing-dialog button { width: 100%; min-height: 44px; }
+.held-raise-fill { position: absolute; inset: auto 0 0; border-radius: 16px; background: #9f844e; }
+.held-raise-thumb {
+  position: absolute; left: 50%; transform: translate(-50%, -50%);
+  width: 30px; height: 30px; border-radius: 50%; background: var(--gold);
+}
+.held-raise-thumb output {
+  position: absolute; right: calc(100% + 9px); top: 50%; transform: translateY(-50%);
+  padding: 4px 8px; border-radius: 6px; color: white; background: #19271f; font-variant-numeric: tabular-nums;
+}
+.raise-drag-surface { position: absolute; inset: 0; touch-action: none; cursor: ns-resize; user-select: none; }

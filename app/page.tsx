@@ -1,4 +1,5 @@
 'use client';
+import { createPortal } from 'react-dom';
 import { CardFace, type CardSize } from './card-face';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -77,6 +78,56 @@ function Card({
     <CardFace community={community} revealed={revealed} covered={covered && !highlight} size={size} rank={rank === 'T' ? '10' : rank} suit={suit} />
   </div>;
 }
+type SliderDrag = { id: number; startY: number; y: number; fraction: number; top: number; bottom: number; left: number };
+
+function RaiseSlider({ fraction, amount, disabled, increments, onSize }: {
+  fraction: number; amount: string; disabled: boolean; increments: number; onSize: (fraction: number) => void;
+}) {
+  const [drag, setDrag] = useState<SliderDrag | null>(null);
+  useEffect(() => {
+    if (disabled) setDrag(null);
+  }, [disabled]);
+  function move(event: React.PointerEvent<HTMLDivElement>) {
+    if (!drag || disabled || event.pointerId !== drag.id) return;
+    const y = Math.max(drag.top, Math.min(drag.bottom, event.clientY));
+    const delta = drag.startY - y;
+    // Anchor the current amount at the finger while keeping both endpoints reachable.
+    const value = delta >= 0
+      ? drag.fraction + delta / Math.max(1, drag.startY - drag.top) * (1 - drag.fraction)
+      : drag.fraction + delta / Math.max(1, drag.bottom - drag.startY) * drag.fraction;
+    if (delta || drag.y !== y) onSize(Math.max(0, Math.min(1, value)));
+    setDrag({ ...drag, y });
+  }
+  return <>
+    <input type="range" aria-label="Raise amount slider" aria-orientation="vertical" aria-valuetext={amount}
+      min={0} max={1000} step={1} value={Math.round(fraction * 1000)} disabled={disabled}
+      style={{ '--range-fill': `${fraction * 100}%` } as React.CSSProperties}
+      onChange={event => onSize(Number(event.target.value) / 1000)} />
+    {!disabled && <div className="raise-drag-surface" aria-hidden="true"
+      onPointerDown={event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        event.preventDefault();
+        const input = event.currentTarget;
+        (input.previousElementSibling as HTMLInputElement)?.focus({ preventScroll: true });
+        input.setPointerCapture(event.pointerId);
+        const rect = input.getBoundingClientRect();
+        const desiredHeight = Math.max(rect.height + 32, 160 + 8 * increments);
+        const height = Math.min(desiredHeight, 440, window.innerHeight * 0.6);
+        const bottom = Math.min(window.innerHeight - 8, Math.max(height + 8, event.clientY + Math.max(36, fraction * height)));
+        setDrag({ id: event.pointerId, startY: event.clientY, y: event.clientY, fraction,
+          top: bottom - height, bottom, left: rect.left + rect.width / 2 });
+      }}
+      onPointerMove={move}
+      onPointerUp={event => { if (drag?.id === event.pointerId) { move(event); setDrag(null); } }}
+      onPointerCancel={() => setDrag(null)} onLostPointerCapture={() => setDrag(null)} />}
+    {drag && !disabled && createPortal(<div aria-hidden="true" className="held-raise-track"
+      style={{ left: drag.left, top: drag.top, height: drag.bottom - drag.top }}>
+      <div className="held-raise-fill" style={{ height: drag.bottom - drag.y }} />
+      <div className="held-raise-thumb" style={{ top: drag.y - drag.top }}><output>{amount}</output></div>
+    </div>, document.body)}
+  </>;
+}
+
 const isStaging = process.env.NEXT_PUBLIC_APP_ENV === 'staging';
 const enableReactions = reactionsEnabled(process.env.NEXT_PUBLIC_APP_ENV);
 export default function Home() {
@@ -95,6 +146,7 @@ export default function Home() {
     [install, setInstall] = useState<any>(null),
     [clock, setClock] = useState(Date.now()),
     [confirm, setConfirm] = useState(''),
+    [fourButtons, setFourButtons] = useState(false),
     [sound, setSound] = useState(true),
     [preaction, setPreaction] = useState<'fold' | 'check-fold' | 'check' | null>(null),
     [selectedWinner, setSelectedWinner] = useState(''),
@@ -102,6 +154,11 @@ export default function Home() {
     [selectedRun, setSelectedRun] = useState(0),
     [selectedSeat, setSelectedSeat] = useState<number | null>(null),
     [foldDecision, setFoldDecision] = useState<string | null>(null);
+
+  const layoutKey = room?.me ? `hg-action-layout:${room.me}` : '';
+  useEffect(() => {
+    setFourButtons(Boolean(layoutKey && localStorage.getItem(layoutKey) === 'four'));
+  }, [layoutKey]);
   const appViewport = useAppViewport(Boolean(room));
   const finalRankings = panel === 'ledger' && room?.phase === 'closed';
   useEffect(() => {
@@ -598,15 +655,20 @@ export default function Home() {
     setPanel('');
     await send(type);
   }
+  const waitingCall = Math.min(me?.stack || 0, Math.max(0, Math.max(0, ...(room?.players || []).filter((p: any) => p.inHand && !p.folded).map((p: any) => p.bet || 0)) - (me?.bet || 0)));
+  const displayedCall = myTurn ? (l?.call || 0) : waitingCall;
+  const foldSelected = preaction === 'fold' || preaction === 'check-fold';
+  const checkSelected = preaction === 'check' && displayedCall === 0;
   function selectPreaction(choice: 'fold' | 'check-fold' | 'check') {
-    const next = preaction === choice ? null : choice;
+    const selected = choice === 'check' ? checkSelected : foldSelected;
+    const next = selected ? null : choice;
     queuedAction.current = next ? { choice: next, player: room.me, code: room.code, hand: room.handStartedAt, phase: room.phase } : null;
     setPreaction(next);
     audio.current?.unlock();
   }
   useEffect(() => {
     const queued = queuedAction.current;
-    if (queued && !preactionValid(queued, room)) {
+    if (queued && (!preactionValid(queued, room) || (queued.choice === 'check' && displayedCall > 0))) {
       queuedAction.current = null;
       setPreaction(null);
       return;
@@ -618,7 +680,7 @@ export default function Home() {
     setPreaction(null);
     const action = resolvePreaction(queued.choice, l.call);
     if (action) void send(action);
-  }, [room, myTurn, live, controlsBusy]);
+  }, [room, myTurn, live, controlsBusy, displayedCall]);
   const voting = room?.phase === 'runout_vote',
     handActive = live || voting;
   useEffect(() => {
@@ -668,13 +730,13 @@ export default function Home() {
     raiseMax = l?.max || 0,
     raiseValid = Boolean(l && Number.isSafeInteger(raise) && raise >= raiseMin && raise <= raiseMax),
     raiseValue = Math.min(raiseMax, Math.max(raiseMin, raise || raiseMin));
+  const raiseStep = Math.max(1, Number(room?.settings?.bb || 50));
+  const raiseDisabled = !myTurn || controlsBusy || !l?.canRaise || !raiseValid;
   const readyPlayers = visiblePlayers.filter((p: any) => p.stack > 0 && !p.away).length;
   const turnFraction = Math.max(0, Math.min(1, (room?.deadline - clock - offset.current) / ((room?.settings.timer || 15) * 1000)));
   const nextHandFraction = Math.max(0, Math.min(1, (room?.nextDealAt - clock - offset.current) / 3000));
   const rabbitRemaining = Math.max(0, Math.ceil(((room?.rabbitHunt?.deadline || 0) - clock - offset.current) / 1000));
   const rabbitOpen = room?.phase === 'showdown' && room?.rabbitHunt && !room.rabbitHunt.requestedBy && !room.rabbitHunt.expiredAt && rabbitRemaining > 0;
-  const waitingCall = Math.min(me?.stack || 0, Math.max(0, Math.max(0, ...(room?.players || []).filter((p: any) => p.inHand && !p.folded).map((p: any) => p.bet || 0)) - (me?.bet || 0)));
-  const displayedCall = myTurn ? (l?.call || 0) : waitingCall;
   const canQueueAction = Boolean(!myTurn && me?.inHand && !me.folded && !me.away && me.stack > 0);
   const clampRaise = (v: number) => Math.min(raiseMax, Math.max(raiseMin, Math.round(v || raiseMin)));
   const personalHand = <div className="personal-hand" aria-label="Your cards">
@@ -941,21 +1003,26 @@ export default function Home() {
                           aria-pressed={selectedShortcut === 'All In'} onClick={() => { setSelectedShortcut('All In'); setRaise(l.max); }}>All In</button>
                       </div>
                       <div className="raise-slider-control">
-                        <input type="range" aria-label="Raise amount slider" aria-valuetext={fmt(raiseValue)} min={0} max={1000} step={1} value={raiseMax > raiseMin ? Math.round(Math.sqrt((raiseValue - raiseMin) / (raiseMax - raiseMin)) * 1000) : 0} disabled={!myTurn || controlsBusy || !l?.canRaise || raiseMin === raiseMax} onChange={e => {
-                          setSelectedShortcut('');
-                          const fraction = Number(e.target.value) / 1000;
-                          const raw = raiseMin + (raiseMax - raiseMin) * fraction * fraction;
-                          const blind = Math.max(1, Number(room.settings?.bb || 50));
-                          const snapped = Math.round(raw / blind) * blind;
-                          setRaise(Number(e.target.value) === 1000 ? raiseMax : clampRaise(snapped));
-                        }} style={{ '--range-fill': `${raiseMax > raiseMin ? Math.sqrt((raiseValue - raiseMin) / (raiseMax - raiseMin)) * 100 : 0}%` } as React.CSSProperties} />
+                        <RaiseSlider key={room.game} increments={Math.ceil((raiseMax - raiseMin) / raiseStep)} amount={fmt(raiseValue)}
+                          disabled={raiseDisabled || raiseMin === raiseMax}
+                          fraction={raiseMax > raiseMin ? Math.sqrt((raiseValue - raiseMin) / (raiseMax - raiseMin)) : 0}
+                          onSize={fraction => {
+                            setSelectedShortcut('');
+                            const raw = raiseMin + (raiseMax - raiseMin) * fraction * fraction;
+                            setRaise(fraction === 1 ? raiseMax : fraction === 0 ? raiseMin : clampRaise(Math.round(raw / raiseStep) * raiseStep));
+                          }} />
                       </div>
                     </div>
                   </div>
-                  <div className="action-buttons">
-                    <button className="fold" disabled={controlsBusy || (myTurn && !l) || (!myTurn && !canQueueAction)} aria-pressed={!myTurn && preaction === (displayedCall ? 'fold' : 'check-fold')} onClick={() => myTurn ? requestFold() : selectPreaction(displayedCall ? 'fold' : 'check-fold')}>{!myTurn && !displayedCall ? 'Check / Fold' : 'Fold'}</button>
-                    <button className={`secondary check-call${displayedCall > 0 ? ' is-call' : ''}`} disabled={controlsBusy || (myTurn && !l) || (!myTurn && (!canQueueAction || Boolean(displayedCall)))} aria-pressed={!myTurn && preaction === 'check'} onClick={() => myTurn ? send(l?.call ? 'call' : 'check') : selectPreaction('check')}>{displayedCall ? `Call ${fmt(displayedCall)}` : 'Check'}</button>
-                    <button className="primary" disabled={!myTurn || controlsBusy || !l?.canRaise || !raiseValid} onClick={() => void send('raise', { amount: raise })}>
+                  <div className={fourButtons ? "action-buttons four-buttons" : "action-buttons"}>
+                    <button className="fold" disabled={controlsBusy || (myTurn && !l) || (!myTurn && !canQueueAction)} aria-pressed={!myTurn && foldSelected} onClick={() => myTurn ? requestFold() : selectPreaction(displayedCall ? 'fold' : 'check-fold')}>{!myTurn && !displayedCall ? 'Check / Fold' : 'Fold'}</button>
+                    {fourButtons ? <>
+                      <button className="secondary check-call" disabled={controlsBusy || Boolean(displayedCall) || (myTurn ? !l : !canQueueAction)}
+                        aria-pressed={!myTurn && checkSelected} onClick={() => myTurn ? send('check') : selectPreaction('check')}>Check</button>
+                      <button className="secondary check-call is-call" disabled={controlsBusy || !myTurn || !l?.call}
+                        onClick={() => send('call')}><span>Call</span>{displayedCall > 0 && <span className="call-button-amount">{fmt(displayedCall)}</span>}</button>
+                    </> : <button className={`secondary check-call${displayedCall > 0 ? ' is-call' : ''}`} disabled={controlsBusy || (myTurn && !l) || (!myTurn && (!canQueueAction || Boolean(displayedCall)))} aria-pressed={!myTurn && checkSelected} onClick={() => myTurn ? send(l?.call ? 'call' : 'check') : selectPreaction('check')}>{displayedCall ? `Call ${fmt(displayedCall)}` : 'Check'}</button>}
+                    <button className="primary" disabled={raiseDisabled} onClick={() => void send('raise', { amount: raise })}>
                       <span className="raise-button-label">Raise</span>
                       <span className="raise-button-amount">{myTurn && l?.canRaise ? fmt(raise) : '—'}</span>
                     </button>
@@ -1073,6 +1140,15 @@ export default function Home() {
 
         {panel === 'menu' && <>
           <h2>Table Menu</h2>
+          <label className="layout-setting">Button layout
+            <select value={fourButtons ? 'four' : 'three'} onChange={event => {
+              setFourButtons(event.target.value === 'four');
+              localStorage.setItem(layoutKey, event.target.value);
+            }}>
+              <option value="three">3 buttons · Fold, Check/Call, Raise</option>
+              <option value="four">4 buttons · Fold, Check, Call, Raise</option>
+            </select>
+          </label>
           {room.sessionEndsAt > clock + offset.current && !room.terminationPending && <div className="session-extensions" aria-label="Extend session">
             {[15, 30].map(minutes => <button key={minutes} disabled={controlsBusy} onClick={async () => {
               if (await send('extend_session', {minutes})) setPanel('');

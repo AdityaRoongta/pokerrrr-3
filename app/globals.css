@@ -6061,6 +6061,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .held-raise-thumb output {
   position: absolute; right: calc(100% + 9px); top: 50%; transform: translateY(-50%);
-  padding: 4px 8px; border-radius: 6px; color: white; background: #19271f; font-variant-numeric: tabular-nums;
+  padding: 5px 10px; border-radius: 6px; font-size: 22px; font-weight: 700; line-height: 1.1; color: white; background: #19271f; font-variant-numeric: tabular-nums;
 }
 .raise-drag-surface { position: absolute; inset: 0; touch-action: none; cursor: ns-resize; user-select: none; }
+
+.in-game .hand-and-raise .raise-slider-control:has(input:disabled) {
+  filter: grayscale(1); opacity: .45; background: #303438; cursor: not-allowed;
+}
+.in-game .hand-and-raise .raise-slider-control input:disabled { pointer-events: none; }

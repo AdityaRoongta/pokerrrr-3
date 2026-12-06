@@ -156,7 +156,7 @@ export function TableReactions({ room, mySeat, reactions, audio, forceSitOut }: 
   return <>
     {target && pos && room.phase !== 'closed' && <div className={`reaction-picker ${pos.y > 60 ? 'above-seat' : 'below-seat'}`} data-reaction-picker role="dialog" aria-label={`Reactions for ${target.name}`} style={{
       left: `clamp(128px, ${pos.x}%, calc(100% - 128px))`,
-      top: `clamp(12px, calc(${seatTop(pos.y)} ${pos.y > 60 ? '- 210px' : '+ 38px'}), calc(100% - 190px))`
+      top: `clamp(12px, calc(${seatTop(pos.y)} ${pos.y > 60 ? '- 210px' : '+ 38px'}), calc(100% - ${forceSitOut ? 238 : 190}px))`
     }}>
       <div className="reaction-picker-heading"><span>Send to <b>{target.name}</b></span><button type="button" aria-label="Close reactions" onClick={() => reactions.setTarget(null)}>×</button></div>
       <div className="reaction-choices" aria-busy={reactions.sending}>{Object.values(REACTIONS).map(definition => {
@@ -166,7 +166,7 @@ export function TableReactions({ room, mySeat, reactions, audio, forceSitOut }: 
           <renderer.Icon />
         </button>;
       })}</div>
-      {forceSitOut && <button type="button" className="text-button" onClick={() => { forceSitOut(target); reactions.setTarget(null); }}>Force Sit Out</button>}
+      {forceSitOut && <div className="reaction-picker-actions"><button type="button" className="reaction-force-button" onClick={() => { forceSitOut(target); reactions.setTarget(null); }}>Force Sit Out</button></div>}
       {reactions.error && <p role="status">{reactions.error}</p>}
     </div>}
     {reactions.events.filter(event => event.code === room.code && room.phase !== 'closed' && room.players.some(p => !p.left && p.seat === event.to.seat && p.name === event.to.name) && (event.reaction !== 'riverKingSplash' || room.players.some(p => !p.left && p.seat === event.from.seat && p.name === event.from.name))).map(event => <ReactionAnimation key={event.id} event={event} room={room} mySeat={mySeat} audio={audio} />)}

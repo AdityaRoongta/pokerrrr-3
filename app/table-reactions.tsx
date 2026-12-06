@@ -39,7 +39,7 @@ function ChappalAnimation() {
 
 // Each reaction owns its art, animation and sound. The transport, targeting,
 // freshness rules and overlay lifecycle remain the same for future additions.
-const renderers: Record<string, { Icon: ComponentType; Animation: ComponentType; sound: PokerSound }> = {
+const renderers: Record<string, { Icon: ComponentType; Animation: ComponentType<{ impactTime?: number }>; sound: PokerSound }> = {
   chappal: { Icon: ChappalArt, Animation: ChappalAnimation, sound: 'chappal' },
   ...reactionRenderers
 };
@@ -124,7 +124,7 @@ function ReactionAnimation({ event, room, mySeat, audio }: {
     '--reaction-to-y': seatTop(to.y),
     '--reaction-delay': `${delay}ms`, '--reaction-duration': `${definition.duration}ms`
   } as CSSProperties} aria-hidden="true">
-    {event.reaction !== 'riverKing' && <Animation />}
+    {event.reaction !== 'riverKing' && <Animation impactTime={event.startedAt + definition.impactAt} />}
   </div>{event.reaction === 'riverKing' && kingTarget && createPortal(<div className="river-king-avatar" style={{
     '--reaction-delay': `${delay}ms`, '--reaction-duration': `${definition.duration}ms`
   } as CSSProperties}><Animation /></div>, kingTarget)}</>;

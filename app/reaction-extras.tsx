@@ -29,34 +29,20 @@ function EggImpact() { return <svg {...svg}>
   <ellipse cx="53" cy="50" rx="14" ry="12" fill="#f7ba39" stroke="#df9127" strokeWidth="2"/><path d="M48 45Q52 41 56 45" stroke="#ffe8a5" strokeWidth="3" strokeLinecap="round"/>
   <path d="M10 31L20 34L14 39ZM80 21L90 25L85 33ZM83 77L92 78L89 85Z" fill="#ebbe85"/>
 </svg>; }
-function Turd() { return <svg {...svg}>
+export function BlufferIcon() { return <Turd icon />; }
+function Turd({ icon = false }: { icon?: boolean }) { return <svg {...svg} viewBox={icon ? "16 18 73 73" : svg.viewBox}>
   <path d="M25 70Q21 58 36 54Q30 43 44 40Q40 30 57 28Q68 31 65 43Q81 45 75 57Q84 60 80 71Q72 83 47 82Q26 79 25 70Z" fill="#a7623b" stroke="#5b3428" strokeWidth="4"/>
   <path d="M38 57Q50 64 68 58M45 43Q55 50 65 45" stroke="#e5a466" strokeWidth="3" strokeLinecap="round"/>
-  <g className="reaction-steam" stroke="#ffdfa7" strokeWidth="3" strokeLinecap="round">
+  {icon && <g aria-hidden="true"><ellipse cx="45" cy="59" rx="4.7" ry="5.8" fill="#fff0d1"/><ellipse cx="62" cy="59" rx="4.7" ry="5.8" fill="#fff0d1"/><circle cx="46" cy="60" r="2.1" fill="#352118"/><circle cx="63" cy="60" r="2.1" fill="#352118"/><path d="M47 68Q54 76 61 68Z" fill="#fff0d1"/></g>}
+  {!icon && <g className="reaction-steam" stroke="#ffdfa7" strokeWidth="3" strokeLinecap="round">
     <path d="M38 37Q30 28 38 23Q44 19 39 13"/><path d="M52 28Q45 20 52 15Q58 10 53 5"/><path d="M67 35Q62 29 68 25Q74 19 71 14"/>
-  </g>
+  </g>}
 </svg>; }
 function Trident() { return <svg viewBox="0 0 100 50" fill="none" aria-hidden="true">
   <path d="M8 25H91M52 25Q62 25 64 11H90M52 25Q62 25 64 39H90" stroke="#643c23" strokeWidth="8" strokeLinecap="round"/>
   <path d="M8 25H91M52 25Q62 25 64 11H90M52 25Q62 25 64 39H90" stroke="#edbb59" strokeWidth="5" strokeLinecap="round"/>
   <path d="M86 5L98 11L86 17ZM86 19L100 25L86 31ZM86 33L98 39L86 45Z" fill="#ffe1a0" stroke="#a2703f" strokeWidth="1"/>
 </svg>; }
-function Water() {
-  const clip = useId();
-  return <svg {...svg}>
-    <defs><clipPath id={clip}><circle cx="50" cy="51" r="34" /></clipPath></defs>
-    <g clipPath={`url(#${clip})`}>
-      <g className="reaction-water-level">
-        <path d="M6 30Q20 20 35 28T61 28T94 26V106H6Z" fill="#228ab9" fillOpacity=".9"/>
-        <path d="M6 30Q20 20 35 28T61 28T94 26" stroke="#a3f1fd" strokeWidth="3"/>
-        <g fill="none" stroke="#b1f7fc" strokeWidth="1.5">
-          <circle cx="31" cy="54" r="3"/><circle cx="55" cy="44" r="4"/><circle cx="66" cy="62" r="3"/><circle cx="45" cy="68" r="3"/><circle cx="73" cy="39" r="2"/>
-        </g>
-      </g>
-    </g>
-    <path className="reaction-water-drops" d="M20 33L10 27M78 33L88 25M14 52L5 56M85 51L97 55M26 25L21 17M69 21L72 13" stroke="#95efff" strokeWidth="4" strokeLinecap="round"/>
-  </svg>;
-}
 const caption = (text: string) => <b className="directed-reaction-caption">{text}</b>;
 export function BlufferAnimation() { return <>
   <div className="directed-flight bull-flight"><BullIcon /></div>
@@ -66,7 +52,6 @@ export function EggAnimation() { return <>
   <div className="directed-flight egg-flight"><EggIcon /></div>
   <div className="reaction-at-target directed-impact"><EggImpact /></div>
 </>; }
-export function RiverSplashAnimation() { return <>
-  <div className="directed-flight trident-flight"><Trident /></div>
-  <div className="reaction-at-target directed-impact"><Water /></div>{caption('BAD BEAT')}
-</>; }
+export function TridentFlight() {
+  return <div className="directed-flight trident-flight"><Trident /></div>;
+}

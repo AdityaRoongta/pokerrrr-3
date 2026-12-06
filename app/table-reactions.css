@@ -156,11 +156,8 @@
   animation-name: directed-title;
 }
 .reaction-eggSplat .directed-reaction-caption { background: #ffca60; }
-.reaction-riverKingSplash .directed-reaction-caption { background: #175977; border-color: #9de4f4; color: #efffff; }
-.reaction-riverKingSplash .directed-impact { width: 104px; height: 104px; }
+.river-bad-beat { width: 128px; height: 64px; animation: reaction-caption var(--directed-impact-life) linear both; }
 .reaction-steam { animation: steam-puff 580ms ease-in-out var(--directed-impact-at) infinite alternate; }
-.reaction-water-level { animation: water-rise var(--directed-impact-life) ease-in-out var(--directed-impact-at) both; }
-.reaction-water-drops { transform-origin: center; animation: water-drops 590ms ease-out var(--directed-impact-at) both; }
 @keyframes directed-fly {
   0% { opacity: 0; } 9%, 94% { opacity: 1; }
   100% { left: var(--reaction-to-x); top: var(--reaction-to-y); opacity: 0; }
@@ -185,15 +182,10 @@
   100% { opacity: 0; transform: translate(-50%, -55%); }
 }
 @keyframes steam-puff { from { transform: translateY(3px); opacity: .48; } to { transform: translateY(-4px); opacity: .96; } }
-@keyframes water-rise {
-  0% { transform: translateY(51px); } 26%, 63% { transform: translateY(0); }
-  100% { transform: translateY(56px); }
-}
-@keyframes water-drops { 0% { opacity: 0; scale: .45; } 18% { opacity: 1; } 100% { opacity: 0; scale: 1.22; } }
 @media (prefers-reduced-motion: reduce) {
-  .directed-flight, .reaction-water-drops { display: none; }
+  .directed-flight { display: none; }
   .directed-impact, .directed-reaction-caption { animation-name: reaction-caption; }
-  .reaction-steam, .reaction-water-level { animation: none; }
+  .reaction-steam { animation: none; }
 }
 
 /* Table actions are deliberately distinct from the instant reaction buttons. */
@@ -207,3 +199,17 @@
   border-color: #edaa95; background: #80423866;
 }
 .reaction-picker .reaction-force-button:focus-visible { outline: 2px solid #efb7a4; outline-offset: 2px; }
+
+/* The native seat dialog has a dismissible confirmation and a mandatory resume mode. */
+dialog.seat-dialog { color: #f6edda; }
+.seat-dialog:has(.seat-dialog-close) h2 { padding-right: 36px; }
+.seat-dialog-close {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 1px solid #9d896c66;
+  border-radius: 10px; background: #293a31; color: #f7ead3; cursor: pointer;
+}
+.seat-dialog .seat-dialog-actions { display: flex; align-items: stretch; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.seat-dialog .seat-dialog-actions button { flex: 1; min-height: 46px; padding: 8px 13px; border-radius: 9px; }
+.seat-dialog .seat-dialog-actions .secondary { background: #2a3b32; border: 1px solid #8a9986; color: #fff3dc; }
+.seat-dialog-close:hover, .seat-dialog .seat-dialog-actions .secondary:hover { background: #3a4c40; }
+.seat-dialog-close:focus-visible, .seat-dialog .seat-dialog-actions button:focus-visible { outline: 2px solid #ffd798; outline-offset: 3px; }

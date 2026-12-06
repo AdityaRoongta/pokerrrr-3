@@ -128,3 +128,70 @@
 /* Crop the wide transparent canvas around the central Poseidon artwork. */
 .river-king-avatar .uploaded-reaction-art img { position: absolute; width: 290%; height: 100%; max-width: none; left: 50%; top: 0; transform: translateX(-50%); object-fit: contain; }
 @media (prefers-reduced-motion: reduce) { .river-king-avatar { animation-name: reaction-caption; } }
+
+/* Eight reactions fit in two rows, retaining thumb-sized hit areas. */
+.reaction-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.reaction-choices button { min-height: 48px; padding: 4px; }
+.reaction-choices svg { width: min(40px, 100%); height: 40px; }
+.directed-flight {
+  position: absolute; left: var(--reaction-from-x); top: var(--reaction-from-y);
+  width: 66px; height: 66px; opacity: 0; transform: translate(-50%, -50%);
+  animation: directed-fly var(--directed-flight-time) ease-in var(--reaction-delay) both;
+}
+.directed-flight svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 3px #0008); }
+.bull-flight svg { animation: bull-charge 105ms linear var(--reaction-delay) infinite; }
+.egg-flight { width: 43px; height: 43px; animation-name: egg-toss; animation-timing-function: linear; }
+.trident-flight { width: 84px; height: 42px; transform: translate(-50%, -50%) rotate(var(--trident-angle, 0rad)); }
+.trident-flight svg { filter: drop-shadow(-6px 0 4px #e9a54385); }
+.directed-impact, .directed-reaction-caption {
+  opacity: 0; animation: hit-and-hold var(--directed-impact-life) linear var(--directed-impact-at) both;
+}
+.directed-impact { width: 86px; height: 86px; }
+.directed-reaction-caption {
+  position: absolute; left: clamp(83px, var(--reaction-to-x), calc(100% - 83px));
+  top: max(17px, calc(var(--reaction-to-y) - 43px)); transform: translate(-50%, -50%); z-index: 1;
+  padding: 4px 8px; border: 1px solid #f3cf88; border-radius: 9px;
+  background: #eaaa66; box-shadow: 0 3px 8px #160f0ad1; color: #2a1c13;
+  font-size: clamp(10px, 2.7vw, 13px); letter-spacing: .06em; white-space: nowrap; font-weight: 900;
+  animation-name: directed-title;
+}
+.reaction-eggSplat .directed-reaction-caption { background: #ffca60; }
+.reaction-riverKingSplash .directed-reaction-caption { background: #175977; border-color: #9de4f4; color: #efffff; }
+.reaction-riverKingSplash .directed-impact { width: 104px; height: 104px; }
+.reaction-steam { animation: steam-puff 580ms ease-in-out var(--directed-impact-at) infinite alternate; }
+.reaction-water-level { animation: water-rise var(--directed-impact-life) ease-in-out var(--directed-impact-at) both; }
+.reaction-water-drops { transform-origin: center; animation: water-drops 590ms ease-out var(--directed-impact-at) both; }
+@keyframes directed-fly {
+  0% { opacity: 0; } 9%, 94% { opacity: 1; }
+  100% { left: var(--reaction-to-x); top: var(--reaction-to-y); opacity: 0; }
+}
+@keyframes egg-toss {
+  0% { opacity: 0; } 8%, 94% { opacity: 1; }
+  50% { left: var(--reaction-arc-x); top: var(--reaction-arc-y); transform: translate(-50%, -50%) rotate(160deg); }
+  100% { left: var(--reaction-to-x); top: var(--reaction-to-y); transform: translate(-50%, -50%) rotate(326deg); opacity: 0; }
+}
+@keyframes bull-charge {
+  0%, 100% { transform: scaleX(var(--reaction-facing)) translateY(1px) rotate(-3deg); }
+  50% { transform: scaleX(var(--reaction-facing)) translateY(-5px) rotate(3deg); }
+}
+@keyframes hit-and-hold {
+  0% { opacity: 0; scale: .66; } 11% { opacity: 1; scale: 1.12; }
+  24%, 75% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .9; }
+}
+@keyframes directed-title {
+  0% { opacity: 0; transform: translate(-50%, -38%) scale(.9); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  23%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -55%); }
+}
+@keyframes steam-puff { from { transform: translateY(3px); opacity: .48; } to { transform: translateY(-4px); opacity: .96; } }
+@keyframes water-rise {
+  0% { transform: translateY(51px); } 26%, 63% { transform: translateY(0); }
+  100% { transform: translateY(56px); }
+}
+@keyframes water-drops { 0% { opacity: 0; scale: .45; } 18% { opacity: 1; } 100% { opacity: 0; scale: 1.22; } }
+@media (prefers-reduced-motion: reduce) {
+  .directed-flight, .reaction-water-drops { display: none; }
+  .directed-impact, .directed-reaction-caption { animation-name: reaction-caption; }
+  .reaction-steam, .reaction-water-level { animation: none; }
+}

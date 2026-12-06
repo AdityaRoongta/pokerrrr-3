@@ -156,11 +156,8 @@
   animation-name: directed-title;
 }
 .reaction-eggSplat .directed-reaction-caption { background: #ffca60; }
-.reaction-riverKingSplash .directed-reaction-caption { background: #175977; border-color: #9de4f4; color: #efffff; }
-.reaction-riverKingSplash .directed-impact { width: 104px; height: 104px; }
+.river-bad-beat { width: 128px; height: 64px; animation: reaction-caption var(--directed-impact-life) linear both; }
 .reaction-steam { animation: steam-puff 580ms ease-in-out var(--directed-impact-at) infinite alternate; }
-.reaction-water-level { animation: water-rise var(--directed-impact-life) ease-in-out var(--directed-impact-at) both; }
-.reaction-water-drops { transform-origin: center; animation: water-drops 590ms ease-out var(--directed-impact-at) both; }
 @keyframes directed-fly {
   0% { opacity: 0; } 9%, 94% { opacity: 1; }
   100% { left: var(--reaction-to-x); top: var(--reaction-to-y); opacity: 0; }
@@ -185,15 +182,10 @@
   100% { opacity: 0; transform: translate(-50%, -55%); }
 }
 @keyframes steam-puff { from { transform: translateY(3px); opacity: .48; } to { transform: translateY(-4px); opacity: .96; } }
-@keyframes water-rise {
-  0% { transform: translateY(51px); } 26%, 63% { transform: translateY(0); }
-  100% { transform: translateY(56px); }
-}
-@keyframes water-drops { 0% { opacity: 0; scale: .45; } 18% { opacity: 1; } 100% { opacity: 0; scale: 1.22; } }
 @media (prefers-reduced-motion: reduce) {
-  .directed-flight, .reaction-water-drops { display: none; }
+  .directed-flight { display: none; }
   .directed-impact, .directed-reaction-caption { animation-name: reaction-caption; }
-  .reaction-steam, .reaction-water-level { animation: none; }
+  .reaction-steam { animation: none; }
 }
 
 /* Table actions are deliberately distinct from the instant reaction buttons. */

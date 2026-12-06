@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { BullIcon, EggIcon, BlufferAnimation, EggAnimation, RiverSplashAnimation } from './reaction-extras';
 import { type ComponentType } from 'react';
 import { type PokerSound } from '../lib/poker-audio';
 const svgProps = { viewBox: '0 0 100 100', fill: 'none', 'aria-hidden': true as const };
@@ -101,5 +102,8 @@ export const reactionRenderers: Record<string, { Icon: ComponentType; Animation:
   laugh: { Icon: LaughArt, Animation: LaughAnimation, sound: 'laugh' },
   lucky: { Icon: LuckyArt, Animation: LuckyAnimation, sound: 'lucky' },
   badBeat: { Icon: BadBeatArt, Animation: BadBeatAnimation, sound: 'badBeat' },
+  bluffer: { Icon: BullIcon, Animation: BlufferAnimation, sound: 'bluffer' },
+  eggSplat: { Icon: EggIcon, Animation: EggAnimation, sound: 'eggSplat' },
+  riverKingSplash: { Icon: RiverKingArt, Animation: RiverSplashAnimation, sound: 'riverKingSplash' },
   riverKing: { Icon: RiverKingArt, Animation: RiverKingAnimation, sound: 'win' }
 };

@@ -18,7 +18,7 @@ import { useSocial } from '../lib/client/use-social';
 import { resumeMessage, seatStatus } from '../lib/seat-status.mjs';
 import { TableReactions } from './table-reactions';
 import { useReactions } from '../lib/client/use-reactions';
-import { reactionsEnabled } from '../lib/reactions.mjs';
+import { reactionsEnabled, RIVER_KING_SPLASH_DELAY_MS } from '../lib/reactions.mjs';
 import { newRoom, command, startHand, act, legal, view, resolveAlias, tick, shortcutRaiseTo } from '../lib/client/practice.mjs';
 import { PokerClient, type Connection } from '../lib/client/poker-client';
 import { isBet } from '../lib/protocol/poker.mjs';
@@ -575,6 +575,22 @@ export default function Home() {
     setPanel('');
     setError('');
     update(view(r, token.current));
+  }
+  function previewRiverKing() {
+    if (!showTestTools || !demo.current) return;
+    const r = current.current;
+    if (!r || r.phase === 'closed') return;
+    const winner = r.players.find((p: any) => !p.left && p.id === r.me);
+    const loser = r.players.find((p: any) => !p.left && p.id !== r.me);
+    if (!winner || !loser) return;
+    const now = Date.now(), id = crypto.randomUUID();
+    const from = { seat: winner.seat, name: winner.name };
+    const to = { seat: loser.seat, name: loser.name };
+    setPanel('');
+    reactions.receive({ id, code: r.code, reaction: 'riverKing', startedAt: now + 200,
+      from: { seat: null, name: 'River King' }, to: from }, now);
+    reactions.receive({ id: id + ':splash', code: r.code, reaction: 'riverKingSplash',
+      startedAt: now + 200 + RIVER_KING_SPLASH_DELAY_MS, from, to }, now);
   }
   async function retryLastAction() {
     if (pending.current) return;
@@ -1179,6 +1195,7 @@ export default function Home() {
             }}>Add {minutes} min</button>)}
           </div>}
           <div className="menu-list">
+            {showTestTools && demo.current && <button onClick={previewRiverKing}>Preview River King</button>}
             {showTestTools && demo.current && <button onClick={previewAllIn}><Layers3 size={18} /> Preview hand equities</button>}
             {showTestTools && demo.current && live && <button onClick={previewRabbitHunt}>Preview Rabbit Hunt</button>}
             {seated && room.phase !== 'closed' && <>

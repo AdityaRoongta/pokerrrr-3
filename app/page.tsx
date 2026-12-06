@@ -17,7 +17,7 @@ import { ChatButton, ChatDrawer, SpeechBubbles } from './table-chat';
 import { useSocial } from '../lib/client/use-social';
 import { resumeMessage, seatStatus } from '../lib/seat-status.mjs';
 import { TableReactions } from './table-reactions';
-import { useReactions } from '../lib/client/use-reactions';
+import { useReactions, type ReactionRoom } from '../lib/client/use-reactions';
 import { reactionsEnabled, RIVER_KING_SPLASH_DELAY_MS } from '../lib/reactions.mjs';
 import { newRoom, command, startHand, act, legal, view, resolveAlias, tick, shortcutRaiseTo } from '../lib/client/practice.mjs';
 import { PokerClient, type Connection } from '../lib/client/poker-client';
@@ -578,10 +578,10 @@ export default function Home() {
   }
   function previewRiverKing() {
     if (!showTestTools || !demo.current) return;
-    const r = current.current;
+    const r: ReactionRoom | null = current.current;
     if (!r || r.phase === 'closed') return;
-    const winner = r.players.find((p: any) => !p.left && p.id === r.me);
-    const loser = r.players.find((p: any) => !p.left && p.id !== r.me);
+    const winner = r.players.find(p => !p.left && p.id === r.me);
+    const loser = r.players.find(p => !p.left && p.id !== r.me);
     if (!winner || !loser) return;
     const now = Date.now(), id = crypto.randomUUID();
     const from = { seat: winner.seat, name: winner.name };

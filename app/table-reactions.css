@@ -207,3 +207,17 @@
   border-color: #edaa95; background: #80423866;
 }
 .reaction-picker .reaction-force-button:focus-visible { outline: 2px solid #efb7a4; outline-offset: 2px; }
+
+/* The native seat dialog has a dismissible confirmation and a mandatory resume mode. */
+dialog.seat-dialog { color: #f6edda; }
+.seat-dialog:has(.seat-dialog-close) h2 { padding-right: 36px; }
+.seat-dialog-close {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 1px solid #9d896c66;
+  border-radius: 10px; background: #293a31; color: #f7ead3; cursor: pointer;
+}
+.seat-dialog .seat-dialog-actions { display: flex; align-items: stretch; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.seat-dialog .seat-dialog-actions button { flex: 1; min-height: 46px; padding: 8px 13px; border-radius: 9px; }
+.seat-dialog .seat-dialog-actions .secondary { background: #2a3b32; border: 1px solid #8a9986; color: #fff3dc; }
+.seat-dialog-close:hover, .seat-dialog .seat-dialog-actions .secondary:hover { background: #3a4c40; }
+.seat-dialog-close:focus-visible, .seat-dialog .seat-dialog-actions button:focus-visible { outline: 2px solid #ffd798; outline-offset: 3px; }

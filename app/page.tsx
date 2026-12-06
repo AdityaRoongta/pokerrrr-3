@@ -184,6 +184,7 @@ export default function Home() {
     [authEpoch, setAuthEpoch] = useState(0);
   const [forceTarget, setForceTarget] = useState<{ code: string; id: string; name: string } | null>(null);
   const seatDialog = useRef<HTMLDialogElement>(null);
+  const seatBackdropPressed = useRef(false);
   const autoResume = useRef(true);
   const [connection, setConnection] = useState<Connection>('connecting');
   const transport = useRef<PokerClient | null>(null);
@@ -653,6 +654,14 @@ export default function Home() {
     seconds = room?.deadline ? Math.max(0, Math.ceil((room.deadline - clock - offset.current) / 1000)) : 0;
   const resumeText = room && room.phase !== 'closed' && !room.terminationPending && !me?.left && me?.sittingOut ? resumeMessage(me) : '';
   const confirmingForce = forceTarget && forceTarget.code === room?.code && room?.phase !== 'closed' && room?.players.some((p: { id: string; left?: boolean }) => p.id === forceTarget.id && !p.left);
+  const dismissSeatConfirmation = () => {
+    if (!resumeText && !pending.current) setForceTarget(null);
+  };
+  const isSeatBackdrop = (event: React.MouseEvent<HTMLDialogElement>) => {
+    if (event.target !== event.currentTarget) return false;
+    const { left, top, right, bottom } = event.currentTarget.getBoundingClientRect();
+    return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+  };
   const showSeatDialog = Boolean(resumeText || confirmingForce);
   useEffect(() => {
     if (showSeatDialog) seatDialog.current?.showModal();
@@ -1073,14 +1082,22 @@ export default function Home() {
 
     </main>}
 
-    {showSeatDialog && <dialog ref={seatDialog} className="modal confirmation-dialog seat-dialog" aria-labelledby="seat-dialog-title" onCancel={e => { e.preventDefault(); if (!resumeText) setForceTarget(null); }}>
+    {showSeatDialog && <dialog ref={seatDialog} className="modal confirmation-dialog seat-dialog" aria-labelledby="seat-dialog-title" aria-describedby="seat-dialog-description"
+      onCancel={e => { e.preventDefault(); dismissSeatConfirmation(); }}
+      onPointerDown={e => { seatBackdropPressed.current = isSeatBackdrop(e); }}
+      onPointerCancel={() => { seatBackdropPressed.current = false; }}
+      onClick={e => {
+        if (seatBackdropPressed.current && isSeatBackdrop(e)) dismissSeatConfirmation();
+        seatBackdropPressed.current = false;
+      }}>
+      {!resumeText && <button type="button" className="seat-dialog-close" aria-label="Close sit-out confirmation" onClick={dismissSeatConfirmation}><X size={20} aria-hidden="true" /></button>}
       <h2 id="seat-dialog-title">{resumeText ? "You've been sat out" : `Make ${forceTarget?.name} sit out?`}</h2>
-      <p>{resumeText || 'They will not be dealt into the next hand until they resume playing.'}</p>
+      <p id="seat-dialog-description">{resumeText || 'They will not be dealt into the next hand until they resume playing.'}</p>
       {error && <p role="alert">{error}</p>}
-      <div className="actions">{resumeText ? <button className="primary" disabled={controlsBusy} onClick={async () => {
+      <div className="actions seat-dialog-actions">{resumeText ? <button className="primary" disabled={controlsBusy} onClick={async () => {
         if (await send('resume_playing')) setForceTarget(null);
       }}>Resume Playing</button> : <>
-        <button onClick={() => setForceTarget(null)}>Cancel</button>
+        <button type="button" className="secondary" onClick={dismissSeatConfirmation}>Cancel</button>
         <button className="primary" disabled={controlsBusy} onClick={async () => {
           if (await send('force_sit_out', { target: forceTarget?.id })) setForceTarget(null);
         }}>Sit Out</button>

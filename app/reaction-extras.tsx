@@ -1,15 +1,25 @@
 import { useId } from 'react';
 const svg = { viewBox: '0 0 100 100', fill: 'none', 'aria-hidden': true as const };
-export function BullIcon() { return <svg {...svg}>
-  <path d="M23 46Q12 21 8 29Q5 42 18 54M70 34Q83 17 86 22Q88 36 79 43" fill="#f5dba0" stroke="#794e35" strokeWidth="3" />
-  <path d="M11 61Q3 53 7 48M28 68L23 85H17L21 64M46 71L49 86H55L54 65" stroke="#85452d" strokeWidth="6" strokeLinecap="round"/>
-  <path d="M13 56Q13 36 37 36Q51 36 56 42Q66 30 78 39Q89 44 89 61Q89 75 73 74Q61 72 56 66Q37 77 20 67Z" fill="#b46841" stroke="#563128" strokeWidth="3" />
-  <path d="M16 54Q25 41 48 45" stroke="#ea9d61" strokeWidth="4" strokeLinecap="round"/>
-  <path d="M62 45L59 30L70 42L76 43" fill="#f6dda6" stroke="#79533d" strokeWidth="2"/>
-  <path d="M70 52L78 49" stroke="#40261f" strokeWidth="4" strokeLinecap="round"/>
-  <ellipse cx="82" cy="63" rx="12" ry="8" fill="#e8a778"/><circle cx="85" cy="61" r="2" fill="#693e2d"/>
-  <path d="M91 64a5 5 0 1 1-6 6" stroke="#ffd384" strokeWidth="2" />
-</svg>; }
+export function BullIcon() {
+  const coat = useId(), horn = useId();
+  return <svg {...svg}>
+    <defs>
+      <linearGradient id={coat} x2=".17" y2="1"><stop stopColor="#ad7956"/><stop offset=".43" stopColor="#75452f"/><stop offset="1" stopColor="#3c2623"/></linearGradient>
+      <linearGradient id={horn} x2=".2" y2="1"><stop stopColor="#fff2d0"/><stop offset="1" stopColor="#a48861"/></linearGradient>
+    </defs>
+    {/* Low head, high shoulders and a long stride read clearly at picker size. */}
+    <path d="M24 46C16 48 12 40 8 37Q4 36 5 42" stroke="#704631" strokeWidth="2.7" strokeLinecap="round"/>
+    <path d="M6 40Q1 42 4 48Q8 48 9 42Z" fill="#38241c"/>
+    <path d="M31 61L32 73L43 78L46 83L39 84L27 77L23 65M61 60L57 74L72 76L75 81L68 83L52 79L50 72L53 62" fill="#4c342a" stroke="#2d211d" strokeWidth="1.4" strokeLinejoin="round"/>
+    <path d="M28 54C17 55 16 47 21 38C27 30 39 35 46 34C53 32 58 27 67 30C78 33 77 42 81 46L90 52L97 57L94 64L83 66L75 61L69 60L61 66L51 66L43 62L35 64L23 62Z" fill={`url(#${coat})`} stroke="#33241f" strokeWidth="1.8" strokeLinejoin="round"/>
+    <path d="M32 59C31 66 25 70 20 73L12 83L6 84L8 79L15 68L20 60L21 52M68 59C69 66 67 73 72 78L79 90L74 92L69 86L61 77L59 66" fill={`url(#${coat})`} stroke="#3c2a22" strokeWidth="1.7" strokeLinejoin="round"/>
+    <path d="M7 82L14 81L12 85L6 86ZM74 90L79 88L82 92L75 94Z" fill="#241b18"/>
+    <path d="M26 40Q35 36 46 40M54 41Q58 34 67 35M69 46Q73 50 73 57M33 53Q40 56 50 56" stroke="#c08960" strokeWidth="1.8" strokeLinecap="round" opacity=".65"/>
+    <path d="M80 46Q85 43 89 34Q91 43 86 49M77 45C68 43 63 39 63 34C58 42 65 48 74 50" fill={`url(#${horn})`} stroke="#584739" strokeWidth="1.15" strokeLinejoin="round"/>
+    <path d="M78 51L82 50M89 59L93 58" stroke="#28201e" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M84 63Q91 63 96 61" stroke="#b58168" strokeWidth="1.3" strokeLinecap="round"/>
+  </svg>;
+}
 export function EggIcon() { return <svg {...svg}>
   <path d="M50 14C67 14 78 43 78 59a28 28 0 0 1-56 0c0-16 12-45 28-45Z" fill="#ffedcb" stroke="#a67752" strokeWidth="3"/>
   <path d="M38 32Q30 43 30 54" stroke="#fff8ec" strokeWidth="6" strokeLinecap="round"/>
@@ -50,11 +60,11 @@ function Water() {
 const caption = (text: string) => <b className="directed-reaction-caption">{text}</b>;
 export function BlufferAnimation() { return <>
   <div className="directed-flight bull-flight"><BullIcon /></div>
-  <div className="reaction-at-target directed-impact"><Turd /></div>{caption('BULLSHIT BLUFFER')}
+  <div className="reaction-at-target directed-impact"><Turd /></div>{caption('BLUFFER')}
 </>; }
 export function EggAnimation() { return <>
   <div className="directed-flight egg-flight"><EggIcon /></div>
-  <div className="reaction-at-target directed-impact"><EggImpact /></div>{caption('SPLAT!')}
+  <div className="reaction-at-target directed-impact"><EggImpact /></div>
 </>; }
 export function RiverSplashAnimation() { return <>
   <div className="directed-flight trident-flight"><Trident /></div>

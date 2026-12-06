@@ -195,3 +195,15 @@
   .directed-impact, .directed-reaction-caption { animation-name: reaction-caption; }
   .reaction-steam, .reaction-water-level { animation: none; }
 }
+
+/* Table actions are deliberately distinct from the instant reaction buttons. */
+.reaction-picker-actions { margin-top: 11px; padding-top: 9px; border-top: 1px solid #b4926059; }
+.reaction-picker .reaction-force-button {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: 7px 10px;
+  border: 1px solid #be816fb3; border-radius: 9px; background: #743d3536;
+  color: #f5c5b5; font-size: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+.reaction-picker .reaction-force-button:hover, .reaction-picker .reaction-force-button:focus-visible {
+  border-color: #edaa95; background: #80423866;
+}
+.reaction-picker .reaction-force-button:focus-visible { outline: 2px solid #efb7a4; outline-offset: 2px; }

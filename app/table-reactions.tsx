@@ -94,7 +94,8 @@ function ReactionAnimation({ event, room, mySeat, audio }: {
   } as CSSProperties}><Animation /></div>, kingTarget)}</>;
 }
 
-export function TableReactions({ room, mySeat, reactions, audio }: {
+export function TableReactions({ room, mySeat, reactions, audio, forceSitOut }: {
+  forceSitOut?: (target: ReactionPlayer) => void;
   room: ReactionRoom; mySeat: number; reactions: ReturnType<typeof useReactions>; audio: PokerAudio | null;
 }) {
   useEffect(() => {
@@ -129,6 +130,7 @@ export function TableReactions({ room, mySeat, reactions, audio }: {
           <renderer.Icon />
         </button>;
       })}</div>
+      {forceSitOut && <button type="button" className="text-button" onClick={() => { forceSitOut(target); reactions.setTarget(null); }}>Force Sit Out</button>}
       {reactions.error && <p role="status">{reactions.error}</p>}
     </div>}
     {reactions.events.filter(event => event.code === room.code && room.phase !== 'closed' && room.players.some(p => !p.left && p.seat === event.to.seat && p.name === event.to.name)).map(event => <ReactionAnimation key={event.id} event={event} room={room} mySeat={mySeat} audio={audio} />)}

@@ -224,6 +224,25 @@ export async function runApiSuite(base, restart, environment = 'staging') {
     assert.equal((await api(host,null,code)).version,room.version);
     console.log('Verified disconnected/reconnected seats, preserved stack/eligibility and cross-transport command deduplication/stale rejection.');
 
+    const force = commandEnvelope({type:'force_sit_out', code, target:room.players.find(p => p.seat === 2).id}, room);
+    await assert.rejects(api(observer, force), /join|seat/i);
+    const forced = await api(host, force);
+    const oldResume = commandEnvelope({type:'resume_playing', code}, room);
+    await assert.rejects(api(friend, oldResume), /changed/i);
+    const fresh = await api(friend, null, code);
+    const satOut = fresh.players.find(p => p.id === friend);
+    assert.equal(satOut.sittingOut, true);
+    assert.deepEqual(satOut.satOutBy, {name:'Integration Host'});
+    assert.equal(satOut.stack, 950);
+    await assert.rejects(api(friend, commandEnvelope({type:'ready', code}, fresh)), /Resume Playing/);
+    const resume = commandEnvelope({type:'resume_playing', code}, fresh);
+    const resumedSeat = await api(friend, resume);
+    const resumedAgain = await api(friend, resume);
+    assert.deepEqual(resumedSeat.ack, resumedAgain.ack);
+    assert.equal(resumedSeat.players.find(p => p.id === friend).sittingOut, false);
+    assert.ok(resumedSeat.version > forced.version);
+    room = await api(host, null, code);
+
     // Cosmetic events use their own endpoint: no betting version/receipt changes.
     const react = (token, body, origin) => request(new URL('/api/reactions', base), {
       method: 'POST', headers: {Cookie: cookies.get(token), 'Content-Type': 'application/json', ...(origin && {Origin: origin})},

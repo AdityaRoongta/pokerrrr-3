@@ -32,6 +32,31 @@ test('unsupported hands and missing data are reported rather than invented', () 
   const hand = makeHand('NLH');
   const result = pokerStarsExport([{code: 'ABC234', hands: [{...hand, runCount: 2}, {...hand, number: 2, audit: {...hand.audit, startedAt: undefined}}]}], 'hero');
   assert.equal(result.text, '');
-  assert.match(result.skipped[0], /Run-it-twice/);
+  assert.match(result.skipped[0], /Both runout boards/);
   assert.match(result.skipped[1], /start time/);
+});
+
+test('run-it-twice preserves both boards and per-run payouts', () => {
+  const hand = makeHand('PLO5');
+  hand.runCount = 2;
+  hand.boards = [[26,27,28,29,30], [26,27,28,31,32]];
+  hand.result = [{ id:'hero', name:'Hero', wonAmount:30, pots:[{label:'Main pot', amount:30, run:1}] },
+    { id:'other', name:'Other', wonAmount:30, pots:[{label:'Main pot', amount:30, run:2}] }];
+  const {text, skipped} = pokerStarsExport([{code:'ABC234', hands:[hand]}], 'hero');
+  assert.deepEqual(skipped, []);
+  assert.match(text, /\*\*\* FLOP \*\*\* \[2h 3h 4h\]/);
+  assert.match(text, /\*\*\* FIRST TURN \*\*\* \[2h 3h 4h\] \[5h\]/);
+  assert.match(text, /\*\*\* SECOND RIVER \*\*\* \[2h 3h 4h 7h\] \[8h\]/);
+  assert.match(text, /Hero collected 30 from pot[\s\S]*Other collected 30 from pot/);
+  assert.match(text, /Hand was run twice/);
+});
+
+test('side-pot payouts remain separate and reconcile', () => {
+  const hand = makeHand('NLH');
+  hand.result = [{id:'hero', name:'Hero', wonAmount:40, pots:[{label:'Main pot',amount:40,run:1}]},
+    {id:'other', name:'Other', wonAmount:20, pots:[{label:'Side pot 1',amount:20,run:1}]}];
+  const {text, skipped} = pokerStarsExport([{code:'ABC234', hands:[hand]}], 'hero');
+  assert.deepEqual(skipped, []);
+  assert.match(text, /Hero collected 40 from main pot/);
+  assert.match(text, /Other collected 20 from side pot-1/);
 });

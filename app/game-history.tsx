@@ -101,6 +101,8 @@ export function GameHistory({
         throw new Error(body.error || 'Could not export hand data');
       }
       download(new File([await response.blob()], `dunzo-club-hand-data.${exportFormat === 'csv' ? 'csv' : 'txt'}`, { type: exportFormat === 'csv' ? 'text/csv' : 'text/plain' }));
+      const omitted = Number(response.headers.get('X-Hands-Omitted') || 0);
+      if (omitted > 0) setExportError(`${omitted} ${omitted === 1 ? 'hand was' : 'hands were'} omitted because you were not dealt in.`);
     } catch (error: any) {
       setExportError(error.message || 'Could not export hand data');
     } finally {

@@ -147,12 +147,14 @@ export class ClubTable extends DurableObject<Cloudflare.Env> {
             : [await this.service.handHistory(code)];
           const converted = format === 'pokerstars' ? pokerStarsExport(archives, token) : null;
           if (converted?.skipped.length) throw new TableError(`Text export cannot safely convert ${converted.skipped.length} hand(s). ${converted.skipped.slice(0, 3).join('; ')}. Use CSV for the full selection.`, 422);
+          if (converted && !converted.text) throw new TableError('No hands you were dealt in were found in this selection.', 404);
           const body = converted ? converted.text : handDataCsv(archives, token);
           if (!body.includes('\r\n')) throw new TableError('No exportable hands in this selection', 404);
           return new Response(body, {
             headers: {
               'Content-Type': `${converted ? 'text/plain' : 'text/csv'}; charset=utf-8`,
               'Content-Disposition': `attachment; filename="dunzo-club-hand-data.${converted ? 'txt' : 'csv'}"`,
+              ...(converted ? { 'X-Hands-Omitted': String(converted.omitted) } : {}),
               'Cache-Control': 'no-store, private',
               Vary: 'Cookie, Authorization'
             }
